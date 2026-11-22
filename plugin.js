@@ -1981,12 +1981,31 @@ class Plugin extends AppPlugin {
 				if (act && act.kind === 'pick') { e.preventDefault(); e.stopPropagation(); if (this.cancelPicker) this.cancelPicker(); }
 				return;
 			}
+			/* Enter on the page's date row opens the date box, not Thymer's
+			 * picker (see dueRowRecord) */
+			if (!act && e.key === 'Enter' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && !this.pop) {
+				const t = this.focusedDueRow();
+				if (t) { e.preventDefault(); e.stopPropagation(); this.openPageDate(t); return; }
+			}
 			if (!act) return;
 			e.preventDefault();
 			e.stopPropagation();
 			this.run(act);
 		};
 		window.addEventListener('keydown', this.hotkeyHandler, true);
+		/* a click or tap on the page's date row: the date box instead of
+		 * Thymer's picker. The press is swallowed too, or Thymer opens its
+		 * own editor on it before the click arrives. */
+		this.dueRowHandler = (e) => {
+			if (e.button !== undefined && e.button !== 0) return;
+			const row = e.target && e.target.closest ? e.target.closest('.page-props-row, .page-prop-pill') : null;
+			const rec = row ? this.dueRowRecord(row) : null;
+			if (!rec) return;
+			e.preventDefault();
+			e.stopPropagation();
+			if (e.type === 'click') this.openPageDate({ kind: 'record', guid: rec.guid, domGuid: rec.guid, anchorEl: this.dueRowAnchor(row) });
+		};
+		for (const ty of ['pointerdown', 'mousedown', 'click']) window.addEventListener(ty, this.dueRowHandler, true);
 
 		this.repStyle = document.createElement('style');
 		document.head.appendChild(this.repStyle);
@@ -2205,6 +2224,10 @@ class Plugin extends AppPlugin {
 		if (this.hotkeyHandler) {
 			window.removeEventListener('keydown', this.hotkeyHandler, true);
 			this.hotkeyHandler = null;
+		}
+		if (this.dueRowHandler) {
+			for (const ty of ['pointerdown', 'mousedown', 'click']) window.removeEventListener(ty, this.dueRowHandler, true);
+			this.dueRowHandler = null;
 		}
 		/* Leave the shared menu: drop our provider by id, so our rows go and
 		 * View Options repaints without them. Safe on an instance whose onLoad
@@ -3589,11 +3612,64 @@ class Plugin extends AppPlugin {
 		return null;
 	}
 
+	/* THE PAGE'S OWN DATE ROW (his ask 2026-11-22: replace Thymer's picker
+	 * there). A page's properties draw as a table (.page-props-row) or as pills
+	 * (.page-prop-pill), both carrying data-field-id; the one that is the
+	 * page's date (dueFieldFor: Due Date, or a collection's own, like
+	 * Calendar's When) opens the date box on a click, a tap, Enter, or ⌘⇧S
+	 * while Thymer marks the table row is-focused. Other date fields keep
+	 * Thymer's picker. The page is the record of the panel holding the row. */
+	dueRowRecord(row) {
+		if (!row || !row.classList) return null;
+		const pill = row.classList.contains('page-prop-pill');
+		if (!pill && !row.classList.contains('page-props-row')) return null;
+		const fid = row.getAttribute('data-field-id')
+			|| ((row.querySelector('[data-field-id]') || { getAttribute: () => null }).getAttribute('data-field-id'));
+		const lab = pill ? row.getAttribute('data-tooltip') : (row.querySelector('.prop-label-text') || {}).textContent;
+		const name = String(lab || '').trim().toLowerCase();
+		if (!fid && !name) return null;
+		let rec = null;
+		try {
+			for (const p of this.ui.getPanels() || []) {
+				const el = p && p.getElement && p.getElement();
+				if (el && el.contains(row)) { rec = p.getActiveRecord ? p.getActiveRecord() : null; break; }
+			}
+		} catch (e) {}
+		if (!rec || !rec.guid) return null;
+		const due = this.dueFieldFor(rec);
+		return (fid && due.key === fid) || (name && String(due.label).trim().toLowerCase() === name) ? rec : null;
+	}
+
+	/* the value cell, so the box opens under the date and not the label */
+	dueRowAnchor(row) {
+		if (row.classList.contains('page-prop-pill')) return row;
+		const cells = row.querySelectorAll('.page-props-cell');
+		return cells.length ? cells[cells.length - 1] : row;
+	}
+
+	focusedDueRow() {
+		/* the table is drawn twice, once hidden: only a row on screen counts.
+		 * Thymer focuses one property row at a time, so the whole window is
+		 * searched, the active panel first. */
+		const panel = this.activePanelEl();
+		const vis = (root) => root && [...root.querySelectorAll('.page-props-row.is-focused')].find((r) => r.offsetParent);
+		const row = vis(panel) || vis(document);
+		const rec = row ? this.dueRowRecord(row) : null;
+		return rec ? { kind: 'record', guid: rec.guid, domGuid: rec.guid, anchorEl: this.dueRowAnchor(row) } : null;
+	}
+
+	openPageDate(t) {
+		this.fieldTarget = t;
+		try { this.openPicker(); } finally { this.fieldTarget = null; }
+	}
+
 	/* Which date a command should act on. See the header for the order. */
 	dateTarget() {
 		if (this.fieldTarget) return this.fieldTarget;   /* pickField: another plugin's date field */
 		const ext = this.externalTarget();
 		if (ext) return ext;
+		const row = this.focusedDueRow();
+		if (row) return row;
 		const view = this.focusedViewRecord(this.activePanelEl());
 		if (view) {
 			if (view.err === 'editing') return { err: 'Finish editing that cell first.' };
