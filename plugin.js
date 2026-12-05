@@ -4603,6 +4603,13 @@ class Plugin extends AppPlugin {
 			if (!gw) return; /* advancing is ALWAYS status-driven */
 			spId = gw.sp; dvVal = gw.dv; rvVal = gw.rv;
 		}
+		/* THE RULE MAY HAVE GONE DURING THE AWAITS ABOVE. `rule` was taken when
+		 * the event arrived; a plugin that ends the repeat (__rsRecur.clear) and
+		 * then writes Done must not see that Done read here as a tick (his report
+		 * 2026-12-05: Reading finished Stoner, this handler, holding the rule from
+		 * the Pages Read write, advanced it to the next day and reset it to In
+		 * Progress). Habits clears the same way. */
+		if (!this.pageRules || !this.pageRules[guid]) return;
 		/* LIVE read, never the event payload: a replayed event against an
 		 * already-reset record bails right here */
 		const sprop = rec.prop(spId);
