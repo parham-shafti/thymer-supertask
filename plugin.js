@@ -4570,6 +4570,12 @@ class Plugin extends AppPlugin {
 			return;
 		}
 		if (this.recurBusy.has(guid)) return;
+		/* ONLY THE CLIENT THAT MADE THE TICK ADVANCES IT. A device waking up gets
+		 * the synced Done while its own copy of the rules can still be old: his
+		 * phone, 2026-12-05 21:44, still held Stoner's rule after Reading had
+		 * finished the book and cleared it, advanced the finished book to the next
+		 * day and reset it to In Progress (and Reading there put the day off). */
+		if (ev.source && ev.source.isLocal === false) return;
 		const rec = this.data.getRecord(guid);
 		if (!rec) return;
 		/* A PAGE WHOSE DATE IS EMPTIED HAS NO REPEAT either (his ruling
