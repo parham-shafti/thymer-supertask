@@ -12,7 +12,9 @@ Thymer has no recurrence of its own. Supertask adds it for both halves of a GTD 
 
 `⌘⇧S` opens a month calendar with a text field above it. It opens with the current date preselected, so **Enter alone schedules it**. Arrow keys walk the calendar; the field uses Thymer's own date parser, so everything you can type into a line works here (`tomorrow`, `next monday`, `aug 13`, `week 10`, `Q1 2024`, `monday to friday`) and the calendar follows along so you can see where `next friday` actually lands. `+ End date` arms a range, *Set time* adds a time, *Clear* removes the date.
 
-**Ranges have their own mode.** With an end armed, the days before the start grey out, hovering previews the span, and the calendar draws one continuous band instead of two loose endpoints. An end on the same day is read as a duration, so moving the start takes the end with it and a two-hour block stays two hours.
+**Ranges have their own mode.** With an end armed, the days before the start grey out, hovering previews the span, and the calendar draws one continuous band instead of two loose endpoints. An end on the same day is read as a duration, so moving the start takes the end with it and a two-hour block stays two hours. You can also just type the span: `today until 10 January`, `between today and 10 January`, `from 28 dec until 10 january`, `10-14 january`, `tomorrow 10am-2pm`.
+
+**On an open page, click its date.** The page's own date property (`Due Date`, or the one you picked under **Pages** in Settings) opens this box instead of Thymer's picker, with a click, a tap, or `Enter` or `⌘⇧S` while the property is selected. Other date properties keep Thymer's picker.
 
 **Setting a date can be undone.** The toast that confirms it carries an Undo: on a page it puts the property's previous value back, on a line it restores the segments it replaced. It stands down on one case only, a forward trail, which lays out copies that cannot be half-restored.
 

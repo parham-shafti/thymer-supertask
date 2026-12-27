@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.14.0 - 2026-12-27
+
+- **Set a page's date from inside the page.** Clicking or tapping a page's *Due Date* property now opens Supertask's date box, with repeats, times and typed dates, instead of Thymer's picker. `Enter` and `⌘⇧S` do the same while the property is selected. It follows the date property you chose under Settings > Pages; other date properties keep Thymer's picker.
+- **Type a span the way you would say it.** The date box understands `today until 10 January`, `between today and 10 January`, `from 28 dec until 10 january`, `10-14 january` and `tomorrow 10am-2pm`. Before, only "to" and a plain hyphen worked.
+- **The repeat symbol is back.** A Thymer update renumbered its icons, so repeating rows showed a dashed square and sub-tasks a loading symbol. Supertask now finds its icons by name, so the next update will not mix them up again.
+- **A finished page stays finished.** A page whose repeat had just been removed, or a second device waking up with an older copy of the rule, could turn Done back into In Progress and move the date on. Only the device where you tick the page moves it now.
+
 ## v1.13.2 - 2026-11-15
 
 - **Supertask works in the editor again after a Thymer update.** Thymer changed how a line knows which page it is on, so `Cmd+Shift+S` said "Put the caret on a line", and Done groups and progress bars stopped updating. All of it works again.
