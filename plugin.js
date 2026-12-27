@@ -1048,6 +1048,42 @@ function rsIconContent(name) {
 	} catch (e) {}
 	return null;
 }
+/* What he types in the date box. Thymer's parser goes first; it knows "today
+ * to 10 January" but answers null for "between today until 10 January" (his
+ * 2026-12-27 report), "from ... to", a long dash and "10-14 January". Then the
+ * text is split at each word or dash that can join two dates, and the first
+ * split where Thymer reads BOTH sides is the range. A side that is only a day
+ * number borrows the month of the other. A word Thymer does not know is split
+ * on FIRST: it reads "week 2 until week 4" as week 2 and drops the rest. */
+function rsParseDate(raw) {
+	const parse = (x) => { try { return DateTime.parseDateTimeString(x); } catch (e) { return null; } };
+	const whole = parse(raw);
+	if (whole && !/^(?:between|from)\s|\s(?:until|till?|through|thru)\s/i.test(raw)) return whole;
+	const text = raw.replace(/^(?:between|from)\s+/i, '');
+	const joins = [/\s+(?:until|till?|to|through|thru)\s+/gi, /\s+[-\u2013\u2014]\s+/g, /[-\u2013\u2014]/g];
+	if (/^between\s/i.test(raw)) joins.unshift(/\s+and\s+/gi);
+	const day = /^\d{1,2}(?:st|nd|rd|th)?$/i;
+	for (const re of joins) for (const m of text.matchAll(re)) {
+		let a = text.slice(0, m.index).trim(), b = text.slice(m.index + m[0].length).trim();
+		if (!a || !b) continue;
+		const mb = b.match(/^\d{1,2}(?:st|nd|rd|th)?(\s+[a-z]{3,}.*)$/i), ma = a.match(/^([a-z]{3,}\.?\s+)\d{1,2}(?:st|nd|rd|th)?$/i);
+		if (day.test(a)) { if (!mb) continue; a += mb[1]; }
+		else if (day.test(b) && ma) b = ma[1] + b;
+		const start = parse(a), end = parse(b);
+		if (!start || !end) continue;
+		const p = start.getParts();
+		let e = end.getRangeEnd() || end;
+		const q = e.getParts();
+		if (q.year === undefined && p.year !== undefined && q.hours !== undefined) e = DateTime.dateAndTime(p.year, p.month, p.day, q.hours, q.minutes || 0, 0);
+		else if (q.year !== undefined && p.year !== undefined && e.toDate() < start.toDate()) {
+			/* "20 December until 10 January": the end is in the year after */
+			e = q.hours !== undefined ? DateTime.dateAndTime(q.year + 1, q.month, q.day, q.hours, q.minutes || 0, 0) : DateTime.dateOnly(q.year + 1, q.month, q.day);
+		}
+		start.setRangeEnd(e);
+		return start;
+	}
+	return whole;
+}
 function rsGone(raw) { return !!(raw && (raw.dlt & 14)); }
 /* a property value as an event carries it, emptied: nothing, [], or a typed
  * array with no value after its type (["datetime"]) */
@@ -9033,7 +9069,7 @@ class Plugin extends AppPlugin {
 		let typedTime = false, beforeTyped = null;
 		input.addEventListener('input', () => {
 			const raw = input.value.trim();
-			const parsed = raw ? DateTime.parseDateTimeString(raw)
+			const parsed = raw ? rsParseDate(raw)
 				: (cur || DateTime.dateOnly(sp.year, sp.month, sp.day));
 			if (parsed) {
 				const p = parsed.getParts();
