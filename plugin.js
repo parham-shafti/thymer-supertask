@@ -1030,6 +1030,24 @@ function rsRguid(st) {
 	for (let i = 0; n.parent && i < 500; i++) n = n.parent;
 	return n !== st && n.type === 'document' ? n.guid : null;
 }
+/* A Tabler icon as a CSS `content` value, looked up BY NAME in the running app.
+ * Thymer ships a subset of the font and renumbers it when icons are added: in
+ * Dec 2026 \f16d went from ti-repeat to ti-resize, and every repeat glyph drew
+ * a dashed square. Null until the icon CSS is in (not cached, asked again). */
+const RS_ICONS = {};
+function rsIconContent(name) {
+	if (RS_ICONS[name]) return RS_ICONS[name];
+	try {
+		const el = document.createElement('span');
+		el.className = 'ti ' + name;
+		el.style.cssText = 'position:absolute;visibility:hidden';
+		document.body.appendChild(el);
+		const c = getComputedStyle(el, '::before').content;
+		el.remove();
+		if (c && c !== 'none' && c !== 'normal') return (RS_ICONS[name] = c);
+	} catch (e) {}
+	return null;
+}
 function rsGone(raw) { return !!(raw && (raw.dlt & 14)); }
 /* a property value as an event carries it, emptied: nothing, [], or a typed
  * array with no value after its type (["datetime"]) */
@@ -7806,8 +7824,9 @@ class Plugin extends AppPlugin {
 			if (this.subRemembered) for (const g of this.subRemembered) seenTv.add(g);
 			if (this.subKnown) for (const [g, v] of this.subKnown) { if (v) seenTv.add(g); else seenTv.delete(g); }
 			for (const g of seenTv) subSel.push('.tasks-view-row[data-guid="' + g + '"] .tasks-view-title::before');
-			const subCss = subSel.length
-				? subSel.join(',') + '{font-family:\'tabler-icons\';content:\'\\f1c8\';margin-right:5px;'
+			const subIcon = rsIconContent('ti-list-tree');
+			const subCss = subSel.length && subIcon
+				? subSel.join(',') + '{font-family:\'tabler-icons\';content:' + subIcon + ';margin-right:5px;'
 					+ 'font-size:.8em;opacity:.4;position:relative;top:.06em;pointer-events:none}\n'
 				: '';
 			if (this.subStyle.textContent !== subCss) this.subStyle.textContent = subCss;
@@ -8549,13 +8568,14 @@ class Plugin extends AppPlugin {
 		/* position:relative + top nudges the glyph down onto the text baseline —
 		 * the icon font centres its glyphs in the em box, so at .82em next to
 		 * the chip text it rides visibly high (his screenshot) */
-		const css = guids.length
+		const icon = rsIconContent('ti-repeat');
+		const css = guids.length && icon
 			? guids.map((g) => '.listitem[data-guid="' + g + '"] span.lineitem-datetime::before').join(',\n')
-				+ "{font-family:'tabler-icons';content:'\\f16d';margin-right:4px;font-size:.82em;opacity:.85;position:relative;top:.07em}\n"
+				+ "{font-family:'tabler-icons';content:" + icon + ";margin-right:4px;font-size:.82em;opacity:.85;position:relative;top:.07em}\n"
 			+ guids.map((g) => '.tasks-view-date-pill[data-guid="' + g + '"] .ti-calendar-due::before').join(',\n')
-				+ "{content:'\\f16d'}\n"
+				+ "{content:" + icon + "}\n"
 			+ guids.map((g) => '.tasks-view-row.has-no-due[data-guid="' + g + '"] .tasks-view-title::after').join(',\n')
-				+ "{font-family:'tabler-icons';content:'\\f16d';margin-left:6px;font-size:.82em;opacity:.7;position:relative;top:.07em}"
+				+ "{font-family:'tabler-icons';content:" + icon + ";margin-left:6px;font-size:.82em;opacity:.7;position:relative;top:.07em}"
 			: '';
 		if (this.repStyle && this.repStyle.textContent !== css) this.repStyle.textContent = css;
 	}
