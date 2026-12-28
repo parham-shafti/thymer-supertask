@@ -2125,14 +2125,21 @@ class RsTime {
 		 * without its chip. */
 		this.rowObs = new MutationObserver((muts) => {
 			if (!this.ready) return;
+			let head = false;
 			for (const m of muts) for (const n of m.addedNodes) {
+				head = head || !!(m.target.closest && m.target.closest('.panel-heading')) || (n.nodeType === 1 && !!n.querySelector('.panel-heading'));
 				if (n.nodeType !== 1) continue;
 				if (n.matches('.cal-lrow[data-guid]')) this.timerRow(n);
 				else if (n.firstElementChild) for (const r of n.querySelectorAll('.cal-lrow[data-guid]')) this.timerRow(r);
 			}
+			if (head) this.titles();
 		});
 		this.rowObs.observe(document.body, { childList: true, subtree: true });
 		try { this.createdH = this.p.events.on('record.created', (ev) => this.onRecord(ev), { collection: '*' }); } catch (e) {}
+		/* A title's chip hangs on the PANEL, which stays when he goes to another
+		 * page: without this the next page wears the last project's time. */
+		this.navH = [];
+		for (const n of ['panel.navigated', 'panel.closed']) { try { this.navH.push(this.p.events.on(n, () => this.titles())); } catch (e) {} }
 		this.load().catch(() => {});
 	}
 	stop() {
@@ -2145,6 +2152,8 @@ class RsTime {
 		window.removeEventListener('pointermove', this.onMove, true);
 		for (const t of ['pointerdown', 'keydown', 'wheel']) window.removeEventListener(t, this.onAct, true);
 		try { if (this.createdH) this.p.events.off(this.createdH); } catch (e) {}
+		for (const h of this.navH || []) { try { this.p.events.off(h); } catch (e) {} }
+		this.navH = null;
 		try { this.sheet.remove(); this.hoverSheet.remove(); } catch (e) {}
 		try { this.rowObs.disconnect(); } catch (e) {}
 		for (const c of document.querySelectorAll('.rs-tchip')) c.remove();
@@ -2833,6 +2842,8 @@ class RsTime {
 		if (k[0] !== 'R' || this.tracked(g) || this.tot.ever.own.has(k)) return true;
 		try { return !!this.p.pcState(g); } catch (e) { return false; }
 	}
+	/* a panel shows something else: right away, and once more when it has settled */
+	titles() { if (!this.ready) return; this.refresh(); this.schedule(); }
 	schedule() { if (this.on && !this.pend) this.pend = setTimeout(() => { this.pend = null; if (this.on) this.refresh(); }, 60); }
 	refresh() {
 		if (!this.on || !this.ready || this.p.dead) return;
@@ -2863,7 +2874,7 @@ class RsTime {
 				if (!this.tracked(h.g) && (h.kind === 'c' || (!this.shown(k) && !this.running(k)))) continue;
 				const el = p.getElement().closest('.panel').querySelector('.panel-heading[data-cid]');
 				if (!el) continue;
-				const sel = '.panel-heading[data-cid="' + el.getAttribute('data-cid') + '"] h1.title.id--h1::after';
+				const sel = '.panel-heading[data-cid="' + el.getAttribute('data-cid') + '"] h1.title.id--h1:not(:empty)::after'; /* empty: the next page is still loading */
 				big.push(sel);
 				if (h.kind === 'c') { off.push(sel); css += sel + '{content:' + JSON.stringify(rsDur(this.tot.proj.get(h.g) || 0)) + '}\n'; } else say(sel, k);
 				this.heads.push({ cid: el.getAttribute('data-cid'), k, pg: h.g, sel, run: this.running(k) });
