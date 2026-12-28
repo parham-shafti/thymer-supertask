@@ -1042,7 +1042,7 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 .rs-tp kbd { font: inherit; font-size: 12px; opacity: .75; white-space: nowrap; }
 .rs-tp-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 4px; }
 .rs-tp-grid.is-len { grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr); margin-top: 8px; column-gap: 8px; }
-.rs-tp-grid label { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0; }
+.rs-tp-grid label { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0; }
 .rs-tp-grid label > span { font-size: 12px; line-height: 16px; color: var(--tp-mut); }
 .rs-tp-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; flex: none; }
 .rs-tp-foot.is-left { justify-content: flex-start; }
