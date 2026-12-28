@@ -2320,7 +2320,7 @@ class RsTime {
 	/* `c` as a finished row; under a minute is a slip and is not kept */
 	bank(c, end) {
 		if (!c || end - c.s < RS_MIN) return null;
-		return this.add({ k: c.k, pg: c.pg, name: this.nameOf(c.k, c.n), j: c.j || null, nj: c.nj, s: c.s, e: end, up: c.up, un: c.un });
+		return this.add({ k: c.k, pg: c.pg, name: this.nameOf(c.k, c.n), j: this.projOf(c), nj: c.nj, s: c.s, e: end, up: c.up, un: c.un });
 	}
 	async begin(k, pg) {
 		if (!this.isReady()) return;
@@ -2377,7 +2377,7 @@ class RsTime {
 		return a.value();
 	}
 	add(v) {
-		const x = { g: null, k: v.k, pg: v.pg || null, nj: !!v.nj, o: Date.now(), up: v.up || [], un: v.un || [], name: v.name || 'Untitled', note: '', s: v.s || 0, e: v.e || 0, ms: v.s ? v.e - v.s : v.ms, day: v.s ? rsDay0(v.s) : v.day, j: v.j || null };
+		const x = { g: null, k: v.k, pg: v.pg || null, nj: !!v.nj, o: v.o || Date.now(), up: v.up || [], un: v.un || [], name: v.name || 'Untitled', note: v.note || '', s: v.s || 0, e: v.e || 0, ms: v.s ? v.e - v.s : v.ms, day: v.s ? rsDay0(v.s) : v.day, j: v.j || null };
 		let g = null;
 		try { g = this.logColl.createRecord(x.name); } catch (e) {}
 		if (!g) { this.p.toast('Could not write to Time Log.'); return null; }
@@ -2390,6 +2390,7 @@ class RsTime {
 			if (!this.rows.has(g)) return; /* undone meanwhile */
 			this.prop(rec, 'when').set(this.when(x));
 			this.prop(rec, 'time').set(rsDur(x.ms));
+			if (x.note) this.prop(rec, 'note').set(x.note);
 			this.prop(rec, 'data').set(tsbPack(JSON.stringify({ k: x.k, pg: x.pg, nj: x.nj || undefined, o: x.o, up: x.up, un: x.un })));
 			if (x.j && await this.option(x.j)) this.prop(this.data.getRecord(g), 'proj').setChoice([x.j]);
 			this.wrote.set(g, Date.now());
@@ -2405,7 +2406,7 @@ class RsTime {
 		if (this.prop(rec, 'note').text() !== x.note) this.prop(rec, 'note').set(x.note || '');
 		this.changed();
 	}
-	/* to the trash, where he can take it back; undoable from the toast too */
+	/* to the trash, where he can take it back */
 	drop(x) {
 		this.rows.delete(x.g); this.wrote.delete(x.g);
 		this.q = this.q.then(async () => {
@@ -2416,8 +2417,9 @@ class RsTime {
 		this.drop(x);
 		this.changed();
 		this.p.toast('Session of ' + rsDur(x.ms) + ' moved to the trash.', () => {
-			this.rows.set(x.g, x); this.wrote.set(x.g, Date.now()); this.later(x.g);
-			this.q = this.q.then(() => { const r = this.data.getRecord(x.g); if (r && r.untrash) return r.untrash(); }).catch(() => {});
+			/* the plugin API cannot take a page out of the trash (no untrash,
+			 * checked 2026-12-28), so the session is written again as it was */
+			this.add(x);
 			this.changed();
 		});
 	}
