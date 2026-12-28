@@ -1914,12 +1914,10 @@ const RS_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const RS_WDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const rsHM = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const rsDay0 = (ms) => { const d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+/* the date itself, never "Today": a session is read for billing later (his ask 2026-12-28) */
 function rsDayLabel(ms) {
-	const d = new Date(ms), n = new Date();
-	const diff = Math.round((rsDay0(n.getTime()) - rsDay0(ms)) / 86400000);
-	if (diff === 0) return 'Today';
-	if (diff === 1) return 'Yesterday';
-	return d.getDate() + ' ' + RS_MON[d.getMonth()] + (d.getFullYear() !== n.getFullYear() ? ' ' + d.getFullYear() : '');
+	const d = new Date(ms), day = d.getDate() + ' ' + RS_MON[d.getMonth()], y = d.getFullYear();
+	return y === new Date().getFullYear() ? RS_WDAY[d.getDay()] + ' ' + day : day + ' ' + y;
 }
 
 class RsTime {
