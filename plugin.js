@@ -974,12 +974,16 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 	.rs-set-foot { padding: 12px 16px 28px; }
 }
 /* TIME SPENT: the box behind the chip, the clock in the status bar */
+/* A light theme's primaries are pale fills, not ink: text and thin bars take the
+ * link colour, darkened until it reads on the light surface. */
+html { --rs-acc: var(--color-primary-400, var(--color-primary-500, #65c8bb)); }
+html.is-light { --rs-acc: color-mix(in srgb, var(--link-color, var(--color-primary-700, #479797)) 78%, #000); }
 .rs-tp {
 	--tp-fg: var(--color-text-100, #ededed);
 	--tp-mut: color-mix(in srgb, var(--color-text-100, #ededed) 62%, var(--cmdpal-bg-color, #212126));
 	--tp-line: color-mix(in srgb, var(--color-text-100, #ededed) 8%, transparent);
 	--tp-edge: color-mix(in srgb, var(--color-text-100, #ededed) 14%, transparent);
-	--tp-acc: var(--color-primary-400, var(--color-primary-500, #65c8bb));
+	--tp-acc: var(--rs-acc);
 	--tp-r: var(--radius-normal, 3px);
 	position: fixed; z-index: 99990; width: 460px; max-width: calc(100vw - 16px); box-sizing: border-box;
 	display: flex; flex-direction: column; overflow: hidden; outline: none;
@@ -1012,6 +1016,10 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 .rs-tp .rs-tp-tabs button { flex: 1 1 auto; height: 24px; padding: 0 10px; border-radius: var(--tp-r); color: var(--tp-mut); font-weight: 500; white-space: nowrap; }
 .rs-tp .rs-tp-tabs button:hover { color: var(--tp-fg); }
 .rs-tp .rs-tp-tabs button.is-on { color: var(--tp-acc); background: color-mix(in srgb, var(--tp-fg) 9%, transparent); }
+html.is-light .rs-tp-tabs { background: color-mix(in srgb, #000 7%, transparent); }
+html.is-light .rs-tp .rs-tp-tabs button.is-on { background: var(--color-bg-900, #fff); box-shadow: 0 1px 2px rgba(0,0,0,.14); }
+html.is-light .rs-tp { box-shadow: 0 12px 32px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.08); }
+html.is-light .rs-tp.is-center:not(.is-sheet) { box-shadow: 0 12px 32px rgba(0,0,0,.22), 0 0 0 100vmax rgba(0,0,0,.25); }
 .rs-tp-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
 .rs-tp-mut { color: var(--tp-mut); }
 .rs-tp-n { min-width: 0; padding: 4px 0; overflow-wrap: anywhere; }
@@ -1146,7 +1154,7 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 .rs-tchip-go { width: 20px; height: 20px; border-radius: inherit; font-size: 13px; line-height: 20px; text-align: center; }
 .rs-tchip-go.is-play { display: none; }
 .rs-tchip-tm { padding: 0 6px 0 1px; }
-.rs-tchip.is-run { color: var(--color-primary-400, var(--color-primary-500, #65c8bb)); background: color-mix(in srgb, var(--color-primary-400, var(--color-primary-500, #65c8bb)) 15%, transparent); }
+.rs-tchip.is-run { color: var(--rs-acc); background: color-mix(in srgb, var(--rs-acc) 15%, transparent); }
 @media (hover: hover) {
 	.rs-tchip:not(.is-run):hover .rs-tchip-go { display: none; }
 	.rs-tchip:not(.is-run):hover .rs-tchip-go.is-play { display: block; }
@@ -1156,7 +1164,7 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 }
 /* on the phone a title that does not fit beside the chip keeps its width, and the chip goes under it with the date */
 .cal-root.cal-mobile.cal-day .cal-list .cal-lrow:has(>.cal-lm .rs-tchip)>.cal-ln { flex: 1 0 auto; max-width: calc(100% - 16px - var(--cal-gap, 12px)); }
-.statusbar-item.rs-tbar { display: inline-flex; align-items: center; gap: 0; padding: 0; color: var(--color-primary-400, var(--color-primary-500, #65c8bb)); background: color-mix(in srgb, var(--color-primary-500, #65c8bb) 10%, transparent); }
+.statusbar-item.rs-tbar { display: inline-flex; align-items: center; gap: 0; padding: 0; color: var(--rs-acc); background: color-mix(in srgb, var(--rs-acc) 10%, transparent); }
 .rs-tbar button { height: 100%; border: 0; margin: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .rs-tbar .rs-tbar-go { padding: 0 6px 0 8px; font-family: tabler-icons; font-size: 13px; }
 .rs-tbar .rs-tbar-nm { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px 0 0; font-variant-numeric: tabular-nums; }
@@ -2796,7 +2804,7 @@ class RsTime {
 		el.style.cssText = 'position:absolute;visibility:hidden';
 		document.body.appendChild(el);
 		const c = (v) => { el.style.color = ''; el.style.color = v; return getComputedStyle(el).color; };
-		const t = 'var(--text-color)', a = 'var(--color-primary-400, var(--color-primary-500))';
+		const t = 'var(--text-color)', a = 'var(--rs-acc)';
 		this.ink = { off: c('color-mix(in srgb,' + t + ' 66%,transparent)'), hi: c(t), run: c(a) };
 		el.remove();
 	}
@@ -2864,7 +2872,7 @@ class RsTime {
 		}
 		/* the page's title, and a tracked collection's */
 		this.heads = [];
-		const big = [];
+		const big = [], head = [], light = document.documentElement.classList.contains('is-light');
 		try {
 			for (const p of this.p.ui.getPanels() || []) {
 				const h = this.here(p);
@@ -2876,6 +2884,8 @@ class RsTime {
 				if (!el) continue;
 				const sel = '.panel-heading[data-cid="' + el.getAttribute('data-cid') + '"] h1.title.id--h1:not(:empty)::after'; /* empty: the next page is still loading */
 				big.push(sel);
+				/* a light theme's soft ink drowns in a banner: the title's own colour there */
+				if (light && !this.running(k)) head.push([sel, getComputedStyle(el.querySelector('h1.title') || el).color]);
 				if (h.kind === 'c') { off.push(sel); css += sel + '{content:' + JSON.stringify(rsDur(this.tot.proj.get(h.g) || 0)) + '}\n'; } else say(sel, k);
 				this.heads.push({ cid: el.getAttribute('data-cid'), k, pg: h.g, sel, run: this.running(k) });
 			}
@@ -2884,6 +2894,7 @@ class RsTime {
 			+ 'font-size:12px;font-weight:400;font-style:normal;letter-spacing:0;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums;color:' + color + ';background:' + this.img(icon, color) + ' 5px 50% / 12px 12px no-repeat ' + bg + '}\n' : '';
 		css = look(off, this.ink.off, 'color-mix(in srgb,var(--text-color) 8%,transparent)', 'watch')
 			+ look(run, this.ink.run, 'color-mix(in srgb,' + this.ink.run + ' 15%,transparent)', 'pause')
+			+ head.map(([sel, c]) => look([sel], c, 'color-mix(in srgb,' + c + ' 10%,transparent)', 'watch')).join('')
 			+ (big.length ? big.join(',\n') + '{height:24px;line-height:24px;font-size:13px;margin-left:12px;padding:0 8px 0 26px;top:-2px;background-size:14px 14px;background-position:7px 50%}\n' : '') + css;
 		if (this.sheet.textContent !== css) this.sheet.textContent = css;
 		for (const r of document.querySelectorAll('.cal-lrow[data-guid]')) this.timerRow(r);
