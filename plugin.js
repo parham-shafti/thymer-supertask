@@ -1058,6 +1058,20 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 .is-sheet .rs-tp-foot { flex-wrap: wrap; }
 .rs-tp.is-sheet .rs-tp-btn { height: 48px; flex: 1 1 auto; }
 .rs-tp.is-sheet .rs-tp-link { min-height: 44px; }
+.rs-tchip { display: inline-flex; align-items: center; height: 20px; margin-right: 8px; border-radius: var(--radius-normal, 3px); vertical-align: top; position: relative; top: 1px; font-size: 12px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; color: color-mix(in srgb, var(--text-color) 66%, transparent); background: color-mix(in srgb, var(--text-color) 8%, transparent); }
+.rs-tchip-go { width: 20px; height: 20px; border-radius: inherit; font-size: 13px; line-height: 20px; text-align: center; }
+.rs-tchip-go.is-play { display: none; }
+.rs-tchip-tm { padding: 0 6px 0 1px; }
+.rs-tchip.is-run { color: var(--color-primary-400, var(--color-primary-500, #65c8bb)); background: color-mix(in srgb, var(--color-primary-400, var(--color-primary-500, #65c8bb)) 15%, transparent); }
+@media (hover: hover) {
+	.rs-tchip:not(.is-run):hover .rs-tchip-go { display: none; }
+	.rs-tchip:not(.is-run):hover .rs-tchip-go.is-play { display: block; }
+	.rs-tchip-go:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+	.rs-tchip:not(.is-run) .rs-tchip-go:hover, .rs-tchip:not(.is-run) .rs-tchip-tm:hover { color: var(--text-color); }
+	.rs-tchip.is-run .rs-tchip-tm:hover { filter: brightness(1.2); }
+}
+/* on the phone a title that does not fit beside the chip keeps its width, and the chip goes under it with the date */
+.cal-root.cal-mobile.cal-day .cal-list .cal-lrow:has(>.cal-lm .rs-tchip)>.cal-ln { flex: 1 0 auto; max-width: calc(100% - 16px - var(--cal-gap, 12px)); }
 .statusbar-item.rs-tbar { display: inline-flex; align-items: center; gap: 0; padding: 0; color: var(--color-primary-400, var(--color-primary-500, #65c8bb)); background: color-mix(in srgb, var(--color-primary-500, #65c8bb) 10%, transparent); }
 .rs-tbar button { height: 100%; border: 0; margin: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .rs-tbar .rs-tbar-go { padding: 0 6px 0 8px; font-family: tabler-icons; font-size: 13px; }
@@ -1942,6 +1956,18 @@ class RsTime {
 		window.addEventListener('pointermove', this.onMove, { capture: true, passive: true });
 		this.onAct = () => this.active();
 		for (const t of ['pointerdown', 'keydown', 'wheel']) window.addEventListener(t, this.onAct, { capture: true, passive: true });
+		/* Timer's rows: decorated from here, as Reading, Habits and Storyroom do.
+		 * The callback runs before the next paint, so a redrawn row never shows
+		 * without its chip. */
+		this.rowObs = new MutationObserver((muts) => {
+			if (!this.ready) return;
+			for (const m of muts) for (const n of m.addedNodes) {
+				if (n.nodeType !== 1) continue;
+				if (n.matches('.cal-lrow[data-guid]')) this.timerRow(n);
+				else if (n.firstElementChild) for (const r of n.querySelectorAll('.cal-lrow[data-guid]')) this.timerRow(r);
+			}
+		});
+		this.rowObs.observe(document.body, { childList: true, subtree: true });
 		try { this.createdH = this.p.events.on('record.created', (ev) => this.onRecord(ev), { collection: '*' }); } catch (e) {}
 		this.load().catch(() => {});
 	}
@@ -1956,6 +1982,8 @@ class RsTime {
 		for (const t of ['pointerdown', 'keydown', 'wheel']) window.removeEventListener(t, this.onAct, true);
 		try { if (this.createdH) this.p.events.off(this.createdH); } catch (e) {}
 		try { this.sheet.remove(); this.hoverSheet.remove(); } catch (e) {}
+		try { this.rowObs.disconnect(); } catch (e) {}
+		for (const c of document.querySelectorAll('.rs-tchip')) c.remove();
 		try { if (this.sbi) this.sbi.remove(); } catch (e) {}
 		this.sbi = null; this.lit.clear();
 		this.say();
@@ -2576,6 +2604,36 @@ class RsTime {
 			+ look(run, this.ink.run, 'color-mix(in srgb,' + this.ink.run + ' 15%,transparent)', 'pause')
 			+ (big.length ? big.join(',\n') + '{height:24px;line-height:24px;font-size:13px;margin-left:12px;padding:0 8px 0 26px;top:-2px;background-size:14px 14px;background-position:7px 50%}\n' : '') + css;
 		if (this.sheet.textContent !== css) this.sheet.textContent = css;
+		for (const r of document.querySelectorAll('.cal-lrow[data-guid]')) this.timerRow(r);
+	}
+	/* {ms, text, running} for a key, or null when it has nothing to show */
+	face(k) {
+		if (!this.on || !this.ready || !this.tot) return null;
+		const run = this.running(k);
+		return run || this.shown(k) ? { ms: this.total(k), text: rsDur(this.total(k)), running: run } : null;
+	}
+	/* the chip in a Timer row, first in its right-hand slot, before the date */
+	timerRow(r) {
+		const lm = !r.classList.contains('is-kid') && r.querySelector('.cal-lm');
+		if (!lm) return;
+		const k = (r.classList.contains('is-todo') ? 'L' : 'R') + r.getAttribute('data-guid'), f = this.face(k);
+		let c = lm.querySelector('.rs-tchip');
+		if (!f) { if (c) c.remove(); return; }
+		const sig = k + f.text + f.running;
+		if (c && c.getAttribute('data-sig') === sig) return;
+		if (!c) { c = document.createElement('span'); lm.insertBefore(c, lm.firstChild); }
+		c.className = 'rs-tchip' + (f.running ? ' is-run' : '');
+		c.setAttribute('data-sig', sig); c.setAttribute('data-k', k);
+		c.innerHTML = '<span class="rs-tchip-go ti ' + (f.running ? 'ti-player-pause' : 'ti-stopwatch') + '"></span>' + (f.running ? '' : '<span class="rs-tchip-go is-play ti ti-player-play"></span>') + '<span class="rs-tchip-tm">' + f.text + '</span>';
+	}
+	/* the page a line is on: from the line when it is loaded, else from its sessions */
+	pageOf(k) {
+		if (k[0] === 'R') return k.slice(1);
+		if (this.running(k)) return this.clock.pg;
+		const st = this.state(k);
+		if (st) return rsRguid(st);
+		for (const x of this.rows.values()) if (x.k === k) return x.pg;
+		return null;
 	}
 	/* the drawn box of a chip: it ends the last text rect of its span or title */
 	box(el, big) {
@@ -2633,7 +2691,9 @@ class RsTime {
 	 * the phone does nothing. */
 	press(e) {
 		if (e.button || !this.ready) return;
-		const h = this.hit(e);
+		const c = e.target && e.target.closest && e.target.closest('.rs-tchip');
+		const k0 = c && c.getAttribute('data-k'), cr = c && c.getBoundingClientRect();
+		const h = c ? { info: { k: k0, pg: this.pageOf(k0) }, half: e.target.closest('.rs-tchip-go') ? 'go' : 'tm', rect: { left: cr.left, right: cr.right, top: cr.top, bottom: cr.bottom } } : this.hit(e);
 		if (!h) return;
 		e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
 		if (e.type === 'pointerdown' && this.pv) { this.again = this.pv.k === h.info.k || this.pv.j === h.info.pg; this.close(); }
@@ -2646,6 +2706,7 @@ class RsTime {
 	}
 	anchorEl(k) {
 		for (const [g, i] of this.lit) if (i.k === k) for (const el of document.querySelectorAll('.listitem[data-guid="' + g + '"]')) if (el.offsetParent) return el;
+		for (const el of document.querySelectorAll('.cal-lrow[data-guid="' + k.slice(1) + '"]')) if (el.offsetParent) return el;
 		return null;
 	}
 
@@ -2987,7 +3048,7 @@ class RsTime {
 			on: () => !!(this.on && this.ready),
 			shortcut: KEY_CLOCK,
 			/* {ms, text, running}, or null for a row without time */
-			total: (t) => { if (!this.on || !this.ready || !this.tot) return null; const k = key(t), run = this.running(k); return run || this.shown(k) ? { ms: this.total(k), text: rsDur(this.total(k)), running: run } : null; },
+			total: (t) => this.face(key(t)),
 			toggle: (t) => this.toggle(key(t), t.pageGuid || t.guid || null),
 			open: (t, rect) => this.open(key(t), t.pageGuid || t.guid || null, rect),
 		};
