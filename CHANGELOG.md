@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.15.0 - 2026-12-28
+
+- **Track time on tasks and projects.** Press `Ctrl+T` on a task, or click the chip after it, to start and pause a clock. The chip shows the total, and sub-tasks add up into their parent. Off until you turn on *Track Time* under Time in Settings.
+- **Make any page or collection a project.** Run *Supertask: Track as Project* on it, and the time of everything inside adds up after its title. A project inside another counts in both.
+- **See what the time went to.** The report shows every session with its day, times and what was done, by day, by task or across all projects, for any week, month or year. *Copy as Table* gives you a table to paste into Thymer, a document or a spreadsheet.
+- **Write down what you did.** When the clock stops, a small box asks. One line and `Enter`, or ignore it.
+- **Fix it afterwards.** Add a session you forgot with its date and times, change or delete one, or take the time off a task altogether.
+- **The time is yours.** Every session is a row in a normal collection, Time Log, that you can filter and export.
+
 ## v1.14.0 - 2026-12-27
 
 - **Set a page's date from inside the page.** Clicking or tapping a page's *Due Date* property now opens Supertask's date box, with repeats, times and typed dates, instead of Thymer's picker. `Enter` and `⌘⇧S` do the same while the property is selected. It follows the date property you chose under Settings > Pages; other date properties keep Thymer's picker.

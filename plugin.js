@@ -3047,7 +3047,7 @@ class RsTime {
 		el.addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('[data-t]'); if (b) this.act(b.getAttribute('data-t'), b); });
 		el.addEventListener('input', (e) => this.typed(e.target));
 		this.outside = (e) => {
-			if (el.contains(e.target) || (rsM.el && rsM.el.contains(e.target)) || (e.target.closest && e.target.closest('.rs-minical'))) return;
+			if (el.contains(e.target) || (rsM.el && rsM.el.contains(e.target)) || (e.target.closest && e.target.closest('.rs-minical, .id--toaster-area'))) return; /* the toast's Undo too */
 			if (this.sbi && this.sbi.getElement() && this.sbi.getElement().contains(e.target)) this.barShut = Date.now();
 			this.close();
 		};

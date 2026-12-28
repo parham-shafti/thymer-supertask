@@ -1,6 +1,6 @@
 # Supertask
 
-Supercharged tasks for [Thymer](https://thymer.com): date management and repeating tasks, self-organizing sections where you can Order by Status or Group by Status or Hashtags, checkboxes on pages, and more. All without leaving the keyboard.
+Supercharged tasks for [Thymer](https://thymer.com): date management and repeating tasks, self-organizing sections where you can Order by Status or Group by Status or Hashtags, checkboxes on pages, time tracking, and more. All without leaving the keyboard.
 
 ![Repeating tasks, statuses and the date box](assets/date-box.png)
 
@@ -87,6 +87,48 @@ Identical copies are hard to tell apart, so laid-out occurrences can name themse
 
 Everything else in the template is literal text, so the separator is yours: `{title} – {month}` gives *Rent – September*, *Rent – October*; `{title} v.{n}` gives *Rent v.2*, *Rent v.3*. The original always keeps its own name — that is how you spot it — and renaming it later never ripples into the series.
 
+## Time tracking
+
+See how long a task or a whole project takes. It is off until you turn on **Track Time** under *Time* in Settings.
+
+![Starting the clock from a task's chip, pausing it and writing what was done](assets/time-clock.gif)
+
+**Start the clock** with `⌃T` on the task you are on, or on an open page. The status bar shows it running, and the same key pauses it. One clock runs at a time: starting another task saves the first. A session under a minute is a slip and is not kept.
+
+**The chip after a task shows its total.** Click the symbol to start or pause, click the time to see every session. A task's sub-tasks add up into it.
+
+![A page with time after its title and its tasks](assets/time-chips.png)
+
+When you pause, a small box asks **What did you do?** Write a line and press `Enter`, or ignore it: the time is already saved. What you write is what makes the report worth reading.
+
+Marking a task done stops its clock. If you forget one, Supertask asks whether you are still working after four hours, and never shortens a session on its own.
+
+**Correct anything afterwards.** Click the time on a chip to add a session by length (`1h 30m`) or by the clock (`10:00 to 11:30`), set its day, change it, write a note or delete it. **Remove Time** takes the time off a task you no longer want to track.
+
+![The box behind a chip: the split, the sessions and their notes](assets/time-box.png)
+
+### Projects
+
+A project is whatever you say it is. Open a page or a collection and run **Supertask: Track as Project** from the command palette; run it again to stop.
+
+- **A page** counts its own tasks, the pages that link to it from a property, and lines that link to it.
+- **A collection** counts every page in it and the tasks on them.
+- **A project inside another** counts in both, and stays one session in the log.
+
+If a task belongs to several projects, Supertask asks which one when you start the clock.
+
+### The report
+
+Click a project's chip, or run **Supertask: Time Report** for all of them. **Days** lists every session with its time and what was done, **Tasks** adds them up per task with the notes in order, and **Projects** compares your projects. Step through weeks, months or years, or see everything.
+
+![Browsing the report: days, tasks and all projects](assets/time-report.gif)
+
+![The report by task, with what was done and each task's share](assets/time-report.png)
+
+**Copy as Table** copies the tab you are on. It pastes as a table in Thymer, and carries a table for documents and spreadsheets too.
+
+Every session is a row in a collection named **Time Log**, with task, project, start, end and note, so the time is yours to filter or export. Turning Track Time off hides the chips and keeps the log.
+
 ## Shortcuts
 
 | Mac | Windows / Linux | What it does |
@@ -94,6 +136,7 @@ Everything else in the template is literal text, so the separator is yours: `{ti
 | `⌘⇧S` | `Ctrl+Shift+S` | Open the date box: calendar, free-text parsing, time toggle, end dates, Repeat rule |
 | `⌃+` / `⌃−` | `Alt++` / `Alt+-` | Move the date one day forward / back |
 | `⌘1` … `⌘9` | `Ctrl+1` … `Ctrl+9` | Tag the caret's line with your own hashtags (timeblocks, priorities, contexts, yours to define in Settings). On a page it writes that collection's *Timeblock* property instead. Same key again clears. A row or page with a clock time gets no timeblock: its time already places it. |
+| `⌃T` | `Alt+T` | Start or pause the clock on the task or page you are on, when Track Time is on |
 | `⌘0` | `Ctrl+0` | Clear the line's timeblock, whichever one it has. On a page it empties the *Timeblock* property. |
 | `⌃1` … `⌃0` | `Alt+1` … `Alt+0` | Set the task status: In Progress, Important, Alert, Starred, Billable, Discuss, Blocked, Clear, Done. On a page it writes the value you mapped to that status. Same chord again clears. |
 
@@ -180,16 +223,19 @@ Wherever a bar shows in a document, the line's `⋯` menu is there too, so you c
 
 ## Settings
 
-`Supertask: Settings` in the command palette. Four pages, one per job. Settings belong to the workspace they were made in, also when several workspaces share a computer, and opening and closing Settings saves nothing you did not change.
+`Supertask: Settings` in the command palette. Five pages, one per job. Settings belong to the workspace they were made in, also when several workspaces share a computer, and opening and closing Settings saves nothing you did not change.
 
 - **Tasks** lists the `⌃`-digit shortcuts, which status each key sets (the arrows move a status to another key) and which statuses group under every heading, plus *Indent Grouped Tasks*.
 - **Pages** says which property holds a page's date, and under *Checkboxes* is where you pick the property that drives a page's box and map its values onto the statuses you use, per collection or through the one global rule.
 - **Timeblocks** defines your `⌘`-digit hashtags: the row is the key, and each row takes a name (shown on roofs and in menus) plus the hashtag that lands on the line. The hashtag field lists every tag in your workspace, so you can search for the right one.
 - **Progress Bar** holds the two global bar switches.
+- **Time** turns time tracking on, and says whether marking a task done stops its clock and when to ask about a clock left running.
 
 ![Settings, Tasks](assets/settings.png)
 
 ![Settings, Timeblocks](assets/timeblocks-settings.png)
+
+![Settings, Time](assets/time-settings.png)
 
 ## Install
 
@@ -204,7 +250,7 @@ The `⋯` menu on a line comes from **[View Options](https://github.com/parham-s
 ## Notes
 
 - Statuses, dates and moves go through Thymer's own APIs, so everything syncs and collaborates like hand-made edits.
-- The recurrence and hashtag engines are covered by offline test suites (`node test-recurrence.mjs`, 72 cases; `node test-timeblock.mjs`, 20 cases; `node test-fileable.mjs`, 10 cases) that extract the shipped code verbatim, so tests and plugin cannot drift.
+- The recurrence and hashtag engines are covered by offline test suites (`node test-recurrence.mjs`, 72 cases; `node test-timeblock.mjs`, 20 cases; `node test-fileable.mjs`, 10 cases; `node test-time.mjs`, 85 cases) that extract the shipped code verbatim, so tests and plugin cannot drift.
 
 ## License
 
