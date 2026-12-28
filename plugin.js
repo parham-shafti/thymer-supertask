@@ -973,6 +973,98 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 	button.rs-set-stat { justify-self: start; margin-left: 0; }
 	.rs-set-foot { padding: 12px 16px 28px; }
 }
+/* TIME SPENT: the box behind the chip, the clock in the status bar */
+.rs-tp {
+	--tp-fg: var(--color-text-100, #ededed);
+	--tp-mut: color-mix(in srgb, var(--color-text-100, #ededed) 62%, var(--cmdpal-bg-color, #212126));
+	--tp-line: color-mix(in srgb, var(--color-text-100, #ededed) 8%, transparent);
+	--tp-edge: color-mix(in srgb, var(--color-text-100, #ededed) 14%, transparent);
+	--tp-acc: var(--color-primary-400, var(--color-primary-500, #65c8bb));
+	--tp-r: var(--radius-normal, 3px);
+	position: fixed; z-index: 99990; width: 360px; max-width: calc(100vw - 16px); box-sizing: border-box;
+	display: flex; flex-direction: column; overflow: hidden; outline: none;
+	background: var(--cmdpal-bg-color, #212126); color: color-mix(in srgb, var(--tp-fg) 86%, var(--cmdpal-bg-color, #212126));
+	border: 1px solid var(--tp-edge); border-radius: var(--tp-r);
+	box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.25);
+	font-size: 13px; line-height: 20px; font-variant-numeric: tabular-nums;
+}
+.rs-tp.is-proj { width: 440px; }
+.rs-tp * { box-sizing: border-box; }
+.rs-tp button { font: inherit; color: inherit; border: 0; background: transparent; padding: 0; margin: 0; cursor: pointer; }
+.rs-tp button:focus-visible { outline: 2px solid color-mix(in srgb, var(--tp-acc) 60%, transparent); outline-offset: 1px; }
+.rs-tp button:disabled { opacity: .45; pointer-events: none; }
+.rs-tp .ti { font-size: 14px; line-height: 1; }
+.rs-tp-head, .rs-tp-sec { padding: 12px 16px; border-bottom: 1px solid var(--tp-line); flex: none; }
+.rs-tp-list { flex: 0 1 auto; min-height: 60px; max-height: 260px; overflow-y: auto; }
+.is-proj .rs-tp-list { max-height: 380px; }
+.rs-tp h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--tp-fg); overflow-wrap: anywhere; }
+.rs-tp h2 .ti { color: var(--tp-mut); flex: none; }
+.rs-tp-head p { margin: 4px 0 0; color: var(--tp-mut); }
+.rs-tp-sum { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 4px; color: var(--tp-mut); }
+.rs-tp-tabs + .rs-tp-sum { margin-top: 8px; }
+.rs-tp-sum b { font-size: 18px; line-height: 26px; font-weight: 600; color: var(--tp-fg); }
+.rs-tp-sum b.is-run { color: var(--tp-acc); }
+.rs-tp-len { margin-top: 12px; }
+.rs-tp-len b { font-size: 13px; line-height: 20px; font-weight: 400; }
+.rs-tp-len.is-bad b { color: var(--enum-red-fg, #e5716e); }
+.rs-tp-tabs { display: flex; margin-top: 8px; padding: 2px; border-radius: var(--tp-r); background: color-mix(in srgb, #000 22%, transparent); }
+.rs-tp .rs-tp-tabs button { flex: 1 1 auto; height: 24px; padding: 0 10px; border-radius: var(--tp-r); color: var(--tp-mut); font-weight: 500; white-space: nowrap; }
+.rs-tp .rs-tp-tabs button:hover { color: var(--tp-fg); }
+.rs-tp .rs-tp-tabs button.is-on { color: var(--tp-acc); background: color-mix(in srgb, var(--tp-fg) 9%, transparent); }
+.rs-tp-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+.rs-tp-row.is-sub, .rs-tp-mut { color: var(--tp-mut); }
+.rs-tp-n { min-width: 0; padding: 4px 0; overflow-wrap: anywhere; }
+.rs-tp-list .rs-tp-n, .rs-tp-list .rs-tp-mut { color: var(--tp-mut); }
+.is-proj .rs-tp-row:not(.is-sub) .rs-tp-n { color: inherit; }
+.rs-tp-hi { color: color-mix(in srgb, var(--tp-fg) 90%, transparent); }
+.rs-tp-note { display: block; line-height: 18px; font-size: 12px; }
+.rs-tp-r { display: flex; align-items: center; gap: 8px; flex: none; }
+.rs-tp-t { white-space: nowrap; }
+.rs-tp-row.is-run .rs-tp-t { color: var(--tp-acc); }
+.rs-tp-acts { display: flex; gap: 4px; opacity: 0; }
+.rs-tp-row.has-acts { margin: 0 -16px; padding: 0 16px; }
+.rs-tp-row.has-acts:hover { background: color-mix(in srgb, var(--tp-fg) 6%, transparent); }
+.rs-tp-row:hover .rs-tp-acts, .rs-tp-acts:focus-within { opacity: 1; }
+.rs-tp .rs-tp-acts button { width: 24px; height: 24px; border-radius: var(--tp-r); color: var(--tp-mut); font-family: tabler-icons; font-size: 14px; line-height: 24px; text-align: center; }
+.rs-tp .rs-tp-acts button:hover { color: var(--tp-fg); background: color-mix(in srgb, var(--tp-fg) 8%, transparent); }
+.rs-tp-proj { min-height: 24px; margin-top: 4px; }
+.rs-tp .rs-tp-pick { display: inline-flex; align-items: center; gap: 6px; min-width: 0; text-align: right; overflow-wrap: anywhere; }
+.rs-tp .rs-tp-pick:hover, .rs-tp .rs-tp-link:hover { color: var(--tp-fg); }
+.rs-tp-cap { margin-bottom: 4px; font-size: 11px; line-height: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--tp-mut); }
+.rs-tp .rs-tp-in { display: block; width: 100%; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--tp-edge); border-radius: var(--tp-r); background: var(--input-bg-color, #111113); color: var(--tp-fg); font: inherit; line-height: 20px; text-align: left; outline: none; }
+.rs-tp .rs-tp-in:focus { border-color: color-mix(in srgb, var(--tp-acc) 60%, transparent); }
+.rs-tp .rs-tp-in::placeholder { color: var(--tp-mut); opacity: .8; }
+.rs-tp-read { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; color: var(--tp-mut); }
+.rs-tp-read:empty { display: none; }
+.rs-tp kbd { font: inherit; font-size: 12px; opacity: .75; white-space: nowrap; }
+.rs-tp-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+.rs-tp-grid.is-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.rs-tp-grid.is-one { grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+.rs-tp-grid label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rs-tp-grid label > span { font-size: 12px; line-height: 16px; color: var(--tp-mut); }
+.rs-tp-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; flex: none; }
+.rs-tp-foot.is-left { justify-content: flex-start; }
+.rs-tp .rs-tp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--tp-edge); border-radius: var(--tp-r); font-weight: 500; white-space: nowrap; }
+.rs-tp .rs-tp-btn:hover { color: var(--tp-fg); filter: brightness(1.12); background: color-mix(in srgb, var(--tp-fg) 6%, transparent); }
+.rs-tp .rs-tp-btn.is-main { color: var(--cmdpal-selected-fg-color, #ededed); background: var(--cmdpal-selected-bg-color, #44837b); border-color: transparent; font-weight: 600; }
+.rs-tp .rs-tp-link { display: inline-flex; align-items: center; gap: 6px; color: var(--tp-mut); white-space: nowrap; }
+.rs-tp-ask { left: 50%; top: 96px; transform: translateX(-50%); width: 480px; }
+.rs-tp.is-sheet { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: 100%; max-width: none; max-height: 82dvh; border-width: 1px 0 0; padding-bottom: env(safe-area-inset-bottom, 0); font-size: 15px; }
+.is-sheet .rs-tp-row { min-height: 44px; }
+.is-sheet .rs-tp-acts { opacity: 1; }
+.rs-tp.is-sheet .rs-tp-acts button { width: 40px; height: 40px; line-height: 40px; font-size: 18px; }
+.rs-tp.is-sheet .rs-tp-in { height: 44px; font-size: 16px; }
+.rs-tp.is-sheet .rs-tp-tabs button { height: 36px; }
+.is-sheet .rs-tp-foot { flex-wrap: wrap; }
+.rs-tp.is-sheet .rs-tp-btn { height: 48px; flex: 1 1 auto; }
+.rs-tp.is-sheet .rs-tp-link { min-height: 44px; }
+.statusbar-item.rs-tbar { display: inline-flex; align-items: center; gap: 0; padding: 0; color: var(--color-primary-400, var(--color-primary-500, #65c8bb)); background: color-mix(in srgb, var(--color-primary-500, #65c8bb) 10%, transparent); }
+.rs-tbar button { height: 100%; border: 0; margin: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.rs-tbar .rs-tbar-go { padding: 0 6px 0 8px; font-family: tabler-icons; font-size: 13px; }
+.rs-tbar .rs-tbar-nm { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px 0 0; font-variant-numeric: tabular-nums; }
+.rs-tbar b { font-weight: inherit; }
+.rs-tbar-nm span { color: var(--text-color); max-width: 26ch; overflow: hidden; white-space: nowrap; }
+.rs-tbar button:hover { filter: brightness(1.25); }
 /* The section menu and its dots chip MOVED to the View Options plugin
  * (2026-08-13 to the shared module, 2026-09-19 to a plugin of its own): the
  * chip, the menu surface and the row treatment his 2026-08-08 mock settled are
@@ -1084,6 +1176,98 @@ function rsParseDate(raw) {
 	}
 	return whole;
 }
+// <<<TIME (pure) — test-time.mjs reads this block
+/* ── TIME SPENT (2026-12-28, a user's request; design in design/mk.py) ──────
+ * One row per SESSION in an ordinary collection, Time Log; every total is
+ * added up from the rows. These functions touch neither Thymer nor the DOM. */
+const RS_MIN = 60000;
+/* 65 -> "1h 05m", 300 -> "5h", 20 -> "20m" */
+function rsDur(ms) {
+	const m = Math.max(0, Math.floor(ms / RS_MIN + 1e-6));
+	const h = Math.floor(m / 60), r = m % 60;
+	return !h ? r + 'm' : r ? h + 'h ' + String(r).padStart(2, '0') + 'm' : h + 'h';
+}
+/* the status bar's clock: 24:10, 1:24:10 */
+function rsDurClock(ms) {
+	const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600);
+	const mm = Math.floor(s / 60) % 60, ss = String(s % 60).padStart(2, '0');
+	return h ? h + ':' + String(mm).padStart(2, '0') + ':' + ss : mm + ':' + ss;
+}
+/* whole minutes, so the decimals agree with the "6h 05m" beside them */
+function rsDurHours(ms) { return (Math.floor(ms / RS_MIN + 1e-6) / 60).toFixed(2); }
+/* "1h 30m", "1h30", "1,5 h", "90 min", "1:30", "45" (minutes); null when it is none of them */
+function rsDurParse(raw) {
+	const t = String(raw || '').trim().toLowerCase().replace(',', '.');
+	let m;
+	if ((m = /^(\d+(?:\.\d+)?)\s*(?:h|hours?|hrs?)\s*(?:(\d{1,2})\s*(?:m|mins?|minutes?)?)?$/.exec(t))) return Math.round(+m[1] * 60 + (+m[2] || 0)) * RS_MIN;
+	if ((m = /^(\d+)\s*(?:m|mins?|minutes?)?$/.exec(t))) return +m[1] * RS_MIN;
+	if ((m = /^(\d{1,2}):(\d{2})$/.exec(t)) && +m[2] < 60) return (+m[1] * 60 + +m[2]) * RS_MIN;
+	return null;
+}
+function rsClockParse(h, m, ap) {
+	let H = +h; const M = m ? +m : 0;
+	if (ap) { if (H < 1 || H > 12) return null; H = H % 12 + (/p/i.test(ap) ? 12 : 0); }
+	return H < 24 && M < 60 ? H * 60 + M : null;
+}
+/* What he types under the sessions: a length or a from-to, with a day before or
+ * after it. dayOf(text) reads the day ({y, m, d}, m from 0) or gives null; no
+ * day means today. Returns {s, e} (two clock times), {day, ms} (a length), or
+ * null when it cannot be read. */
+function rsTimeParse(raw, now, dayOf) {
+	const text = String(raw || '').trim().replace(/\s+/g, ' ');
+	if (!text) return null;
+	const today = { y: now.getFullYear(), m: now.getMonth(), d: now.getDate() };
+	const dayFrom = (rest) => {
+		const r = rest.replace(/^(?:on|at|from)\b|\b(?:on|from)$/gi, '').replace(/^[\s,]+|[\s,]+$/g, '');
+		return r ? dayOf(r) : today;
+	};
+	const range = /(?:from\s+|between\s+)?\b(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\s*(?:to|until|till?|and|-|\u2013|\u2014)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?(?![\d:.]|\s*[a-z]*(?:h|m|min)\b)/i.exec(text);
+	if (range && (range[2] || range[3] || range[5] || range[6])) {
+		const a = rsClockParse(range[1], range[2], range[3] || (range[6] && +range[1] <= +range[4] && +range[1] !== 12 ? range[6] : null));
+		const b = rsClockParse(range[4], range[5], range[6]);
+		const day = dayFrom((text.slice(0, range.index) + ' ' + text.slice(range.index + range[0].length)).trim());
+		if (a == null || b == null || !day || a === b) return null;
+		const s = new Date(day.y, day.m, day.d, 0, a).getTime();
+		return { s, e: new Date(day.y, day.m, day.d + (b < a ? 1 : 0), 0, b).getTime() };
+	}
+	const dur = /(?:^|\s)(\d+(?:[.,]\d+)?\s*(?:h|hours?|hrs?)(?:\s*\d{1,2}\s*(?:m|mins?|minutes?)?(?![\d\w]))?|\d+\s*(?:m|mins?|minutes?)|\d{1,2}:\d{2})(?=\s|,|$)/i.exec(text);
+	const bare = !dur && /^\d+$/.test(text) ? text : null;
+	if (!dur && !bare) return null;
+	const ms = rsDurParse(bare || dur[1]);
+	const day = bare ? today : dayFrom((text.slice(0, dur.index) + ' ' + text.slice(dur.index + dur[0].length)).trim());
+	if (!ms || ms > 24 * 60 * RS_MIN || !day) return null;
+	return { day, ms };
+}
+/* Totals per key. A session counts for its own key and for each key in `up`
+ * (its parents), once each. */
+function rsTimeTotals(list) {
+	const own = new Map(), all = new Map();
+	const add = (m, k, ms) => m.set(k, (m.get(k) || 0) + ms);
+	for (const x of list) {
+		add(own, x.k, x.ms);
+		for (const k of new Set([x.k].concat(x.up || []))) add(all, k, x.ms);
+	}
+	return { own, all };
+}
+/* Sessions as an outline: a task under its nearest parent that is in the list
+ * too, totals including what is under it, biggest first. `up` runs nearest
+ * parent first; names come along so a parent without its own time has one. */
+function rsTimeTree(list) {
+	const node = new Map();
+	const at = (k, name) => { let n = node.get(k); if (!n) node.set(k, n = { k, name: name || '', ms: 0, own: 0, up: null, kids: [] }); else if (name) n.name = name; return n; };
+	for (const x of list) {
+		const chain = [at(x.k, x.name)];
+		(x.up || []).forEach((k, i) => chain.push(at(k, (x.upNames || [])[i])));
+		chain[0].own += x.ms;
+		for (const n of new Set(chain)) n.ms += x.ms;
+		chain.forEach((n, i) => { if (!n.up && chain[i + 1] && chain[i + 1] !== n) n.up = chain[i + 1].k; });
+	}
+	const roots = [];
+	for (const n of node.values()) (n.up && node.get(n.up) ? node.get(n.up).kids : roots).push(n);
+	const sort = (l) => { l.sort((a, b) => b.ms - a.ms); l.forEach((n) => sort(n.kids)); return l; };
+	return sort(roots);
+}
+// >>>TIME (pure)
 function rsGone(raw) { return !!(raw && (raw.dlt & 14)); }
 /* a property value as an event carries it, emptied: nothing, [], or a typed
  * array with no value after its type (["datetime"]) */
@@ -1684,6 +1868,1130 @@ const rsMENU_CSS = `
 // >>>SHARED
 
 
+/* ── TIME SPENT: the clock, the log and the chips ───────────────────────────
+ * WHERE THINGS LIVE. A finished session is a page in Time Log, an ordinary
+ * collection he can filter, edit and export. The RUNNING clock, the pages and
+ * collections tracked as projects, and when a repeating task was last done are
+ * two pages in Supertask Data ('clock', 'time'): written once per gesture,
+ * synced to every device, and no settings save, which would reload the plugin.
+ * Nothing is written while the clock ticks.
+ * KEYS. 'L' + line guid for a line, 'R' + record guid for a page. A session
+ * also keeps the page it was on and its parents, so totals add up for pages
+ * that are not loaded; where the line is loaded, its parents are read live.
+ * A row's When and Time win over what we wrote: he may correct them there. */
+const RS_LOG = {
+	name: 'Time Log', icon: 'ti-stopwatch',
+	proj: { id: 'FRST0PR0JECT001', label: 'Project', type: 'choice', icon: 'ti-folder' },
+	when: { id: 'FRST0WHEN000001', label: 'When', type: 'datetime', icon: 'ti-calendar' },
+	time: { id: 'FRST0T1ME000001', label: 'Time', type: 'text', icon: 'ti-stopwatch' },
+	note: { id: 'FRST0N0TE000001', label: 'Note', type: 'text', icon: 'ti-notes' },
+	data: { id: 'FRST0DATA000001', label: 'Task Link', type: 'text', icon: 'ti-link' },
+};
+const RS_CLOCK_KEY = 'clock', RS_TIME_KEY = 'time';
+const RS_ASK_HOURS = [[0, 'Never'], [1, 'After 1 hour'], [2, 'After 2 hours'], [4, 'After 4 hours'], [8, 'After 8 hours']];
+const KEY_CLOCK = IS_MAC ? '⌃T' : 'Alt+T';
+const RS_SVG = {
+	watch: '<path d="M5 13a7 7 0 1 0 14 0a7 7 0 0 0 -14 0"/><path d="M14.5 10.5l-2.5 2.5"/><path d="M17 8l1 -1"/><path d="M14 3h-4"/>',
+	pause: '<path d="M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z"/><path d="M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z"/>',
+	play: '<path d="M7 4v16l13 -8z"/>',
+};
+const rsEsc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const RS_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const RS_WDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const rsHM = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const rsDay0 = (ms) => { const d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+function rsDayLabel(ms) {
+	const d = new Date(ms), n = new Date();
+	const diff = Math.round((rsDay0(n.getTime()) - rsDay0(ms)) / 86400000);
+	if (diff === 0) return 'Today';
+	if (diff === 1) return 'Yesterday';
+	return d.getDate() + ' ' + RS_MON[d.getMonth()] + (d.getFullYear() !== n.getFullYear() ? ' ' + d.getFullYear() : '');
+}
+
+class RsTime {
+	constructor(p) {
+		this.p = p;
+		this.rows = new Map();      /* session guid -> session */
+		this.wrote = new Map();     /* session guid -> when we last wrote it: a read right after a write is stale */
+		this.clock = null;          /* {k, pg, n, j, nj, s, a, up, un} while it runs */
+		this.projects = {};         /* guid -> 'p' (page) | 'c' (collection) */
+		this.epoch = {};            /* key -> when a repeating task was last done */
+		this.journals = new Set();
+		this.colls = new Map();     /* guid -> name */
+		this.lit = new Map();       /* data-guid on screen -> {k, run} */
+		this.heads = [];
+		this.ready = false;
+		this.q = Promise.resolve();
+		this.last = Date.now();
+		try { this.last = +localStorage.getItem(this.activeKey()) || Date.now(); } catch (e) {}
+	}
+	get data() { return this.p.data; }
+	activeKey() { return 'rs:active:' + (this.p.rsWorkspace() || ''); }
+	logKey() { return 'rs:timelog:' + (this.p.rsWorkspace() || ''); }
+
+	/* ---------- start and stop ---------- */
+	start() {
+		if (this.on || this.p.dead) return;
+		this.on = true;
+		const add = () => { const s = document.createElement('style'); s.setAttribute('data-rs-time', '1'); document.head.appendChild(s); return s; };
+		try { for (const s of document.querySelectorAll('style[data-rs-time]')) s.remove(); } catch (e) {}
+		this.sheet = add(); this.hoverSheet = add();
+		this.onPress = (e) => this.press(e);
+		for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) window.addEventListener(t, this.onPress, true);
+		this.onMove = (e) => this.hover(e);
+		window.addEventListener('pointermove', this.onMove, { capture: true, passive: true });
+		this.onAct = () => this.active();
+		for (const t of ['pointerdown', 'keydown', 'wheel']) window.addEventListener(t, this.onAct, { capture: true, passive: true });
+		try { this.createdH = this.p.events.on('record.created', (ev) => this.onRecord(ev), { collection: '*' }); } catch (e) {}
+		this.load().catch(() => {});
+	}
+	stop() {
+		if (!this.on) return;
+		this.on = false; this.ready = false;
+		this.close(); this.closeAsk();
+		clearInterval(this.timer); this.timer = null;
+		clearTimeout(this.pend); this.pend = null;
+		for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) window.removeEventListener(t, this.onPress, true);
+		window.removeEventListener('pointermove', this.onMove, true);
+		for (const t of ['pointerdown', 'keydown', 'wheel']) window.removeEventListener(t, this.onAct, true);
+		try { if (this.createdH) this.p.events.off(this.createdH); } catch (e) {}
+		try { this.sheet.remove(); this.hoverSheet.remove(); } catch (e) {}
+		try { if (this.sbi) this.sbi.remove(); } catch (e) {}
+		this.sbi = null; this.lit.clear();
+		this.say();
+	}
+	say() { try { window.dispatchEvent(new CustomEvent('rs-time-changed')); } catch (e) {} }
+
+	/* A client lists its collections over its first seconds, so both are looked
+	 * for again and again; a read never creates (golden rule 11). */
+	async load() {
+		for (let i = 0; this.on && !this.ready; i++) {
+			await this.readColls();
+			const c = await this.p.ruleStoreColl(false);
+			const log = await this.findLog();
+			if (c && log) {
+				await this.readStore(c);
+				await this.readLog(log);
+				this.ready = true;
+				if (this.p.timeLog !== this.logGuid) this.p.timeLog = this.logGuid;
+				this.changed();
+				return;
+			}
+			await tsbSleep(i < 10 ? 1500 : 30000);
+		}
+	}
+	async readColls() {
+		try {
+			for (const c of (await Promise.resolve(this.data.getAllCollections())) || []) {
+				const g = c.getGuid();
+				this.colls.set(g, c.getName());
+				if (c.isJournalPlugin && c.isJournalPlugin()) this.journals.add(g);
+			}
+		} catch (e) {}
+	}
+	async readStore(c) {
+		let recs = [];
+		try { recs = (await Promise.resolve(c.getAllRecords())) || []; } catch (e) {}
+		const best = {};
+		for (const r of recs) {
+			let key = '';
+			try { key = tsbKeyOf(r.getName() || ''); } catch (e) {}
+			if (key !== RS_CLOCK_KEY && key !== RS_TIME_KEY) continue;
+			let v = null;
+			try { v = JSON.parse(this.p.ruleStoreText(r)); } catch (e) {}
+			if (!v) continue;
+			/* two devices made the same page: the one written last is the one in use */
+			if (!best[key] || (v.at || 0) > (best[key].v.at || 0)) best[key] = { v, g: r.guid };
+		}
+		for (const key in best) { this.p.ruleRecs.set(key, best[key].g); this.take(key, best[key].v); }
+	}
+	take(key, v) {
+		if (key === RS_CLOCK_KEY) { this.clock = v.c || null; if (!this.clock) this.closeAsk(); }
+		else { this.projects = v.pj || {}; this.epoch = v.ep || {}; }
+	}
+	put(key) {
+		const v = key === RS_CLOCK_KEY ? { c: this.clock, at: Date.now() } : { pj: this.projects, ep: this.epoch, at: Date.now() };
+		const raw = JSON.stringify(v);
+		this.q = this.q.then(() => this.p.writeRulePage(key, raw)).catch(() => this.p.toast('Could not save the clock. Check your connection.'));
+		return this.q;
+	}
+
+	/* ---------- the Time Log collection ---------- */
+	isLog(c) {
+		try {
+			const cfg = c.getConfiguration() || {};
+			return (cfg.custom && cfg.custom.rsTimeLog === true) || (cfg.name === RS_LOG.name && (cfg.fields || []).some((f) => f && f.id === RS_LOG.data.id));
+		} catch (e) { return false; }
+	}
+	async findLog() {
+		let all = [];
+		try { all = (await Promise.resolve(this.data.getAllCollections())) || []; } catch (e) {}
+		let mem = null;
+		try { mem = localStorage.getItem(this.logKey()); } catch (e) {}
+		const by = (g) => (g && all.find((c) => { try { return c.getGuid() === g; } catch (e) { return false; } })) || null;
+		const c = by(this.p.timeLog) || by(mem) || all.find((x) => this.isLog(x)) || null;
+		if (c) { this.logColl = c; this.logGuid = c.getGuid(); try { localStorage.setItem(this.logKey(), this.logGuid); } catch (e) {} }
+		return c;
+	}
+	/* Made only when he turns Track Time on. The list is waited out first, and
+	 * the shape is saved on fresh handles until it reads back (the first save on
+	 * a new handle is overwritten by the default config). */
+	async makeLog() {
+		await this.p.ruleStoreColl(true);
+		let c = await this.findLog();
+		for (let i = 0; i < 5 && !c; i++) { await tsbSleep(1000); c = await this.findLog(); }
+		if (c) return c;
+		c = await Promise.resolve(this.data.createCollection());
+		if (!c) return null;
+		this.logColl = c;
+		const guid = this.logGuid = c.getGuid();
+		try { localStorage.setItem(this.logKey(), guid); } catch (e) {}
+		for (let i = 0; i < 25; i++) {
+			const cfg = c.getConfiguration() || {};
+			if (cfg.custom && cfg.custom.rsTimeLog === true && cfg.name === RS_LOG.name && this.isShaped(cfg)) return c;
+			this.shape(cfg);
+			await Promise.resolve(c.saveConfiguration(cfg));
+			await tsbSleep(200);
+			c = this.logHandle() || c;
+		}
+		return null;
+	}
+	isShaped(cfg) { const ids = (cfg.fields || []).map((f) => f.id); return ['proj', 'when', 'time', 'note', 'data'].every((k) => ids.indexOf(RS_LOG[k].id) >= 0); }
+	shape(cfg) {
+		const show = [RS_LOG.proj.id, RS_LOG.when.id, RS_LOG.time.id, RS_LOG.note.id];
+		cfg.name = RS_LOG.name; cfg.icon = RS_LOG.icon; cfg.item_name = 'Session';
+		cfg.description = 'Time spent on tasks and pages, one row per session. Filled in by Supertask.';
+		cfg.custom = Object.assign({}, cfg.custom || {}, { rsTimeLog: true });
+		const keep = (cfg.fields || []).filter((f) => f && !['proj', 'when', 'time', 'note', 'data'].some((k) => RS_LOG[k].id === f.id));
+		cfg.fields = keep.concat(['proj', 'when', 'time', 'note', 'data'].map((k) => Object.assign({ active: true, many: false, read_only: k === 'data' }, RS_LOG[k], k === 'proj' ? { choices: [] } : {})));
+		cfg.page_field_ids = show;
+		cfg.sidebar_record_sort_field_id = RS_LOG.when.id; cfg.sidebar_record_sort_dir = 'desc';
+		cfg.views = [{ id: 'table', type: 'table', icon: 'ti-table', label: 'Sessions', description: '', read_only: false, shown: true,
+			field_ids: ['title'].concat(show), sort_field_id: RS_LOG.when.id, sort_dir: 'desc', group_by_field_id: null }];
+	}
+	logHandle() { try { return this.logGuid ? this.data.getPluginByGuid(this.logGuid) : null; } catch (e) { return null; } }
+	/* our field in the log: by id, or by its label in a log whose ids differ */
+	prop(rec, k) { return rec.prop(RS_LOG[k].id) || rec.prop(RS_LOG[k].label); }
+
+	async readLog(c) {
+		let recs = [];
+		try { recs = (await Promise.resolve(c.getAllRecords())) || []; } catch (e) {}
+		const rows = new Map();
+		for (const r of recs) { const x = this.parse(r); if (x) rows.set(r.guid, x); }
+		for (const [g, x] of this.rows) if (this.wrote.has(g) && !rows.has(g)) rows.set(g, x);
+		this.rows = rows;
+	}
+	parse(r) {
+		const txt = (k) => { try { const v = this.prop(r, k); return (v && v.text && v.text()) || ''; } catch (e) { return ''; } };
+		let d = {};
+		try { d = JSON.parse(tsbUnpack(txt('data')) || '{}'); } catch (e) {}
+		const x = { g: r.guid, k: d.k || 'X' + r.guid, pg: d.pg || null, nj: !!d.nj, o: d.o || 0, up: d.up || [], un: d.un || [], name: r.getName() || 'Untitled', note: txt('note'), s: 0, e: 0, ms: 0, day: 0, j: null };
+		try { const dt = this.prop(r, 'when').datetime(); this.span(x, dt); } catch (e) {}
+		if (!x.e) x.ms = rsDurParse(txt('time')) || 0;
+		try { x.j = (this.prop(r, 'proj').selectedChoices() || [])[0] || null; } catch (e) {}
+		return x.day ? x : null;
+	}
+	span(x, dt) {
+		const p = dt && dt.getParts();
+		if (!p || p.year === undefined) return;
+		x.day = new Date(p.year, p.month, p.day).getTime();
+		if (p.hours === undefined) return;
+		x.s = dt.toDate().getTime();
+		const re = dt.getRangeEnd(), q = re && re.getParts();
+		if (q && q.hours !== undefined) { x.e = re.toDate().getTime(); x.ms = Math.max(0, x.e - x.s); }
+	}
+
+	/* a page changed: ours when it is in the log or is one of our two store pages */
+	onRecord(ev) {
+		if (!this.on || !ev || !ev.recordGuid) return false;
+		const g = ev.recordGuid;
+		if (ev.trashed === true && this.rows.has(g)) { this.rows.delete(g); this.changed(); return true; }
+		let rec = null, pg = null;
+		try { rec = this.data.getRecord(g); pg = rec && rec._getRow ? (rec._getRow() || {}).pguid : null; } catch (e) {}
+		if (!pg) return false;
+		if (pg === this.logGuid) {
+			if (!this.ready) return true;
+			const at = this.wrote.get(g);
+			if (at && Date.now() - at < 15000) { this.later(g); return true; }
+			/* he changed When by hand: Time follows it, on the device he did it on */
+			const had = this.rows.get(g), x = this.parse(rec);
+			if (x) this.rows.set(g, x); else this.rows.delete(g);
+			if (x && x.e && had && had.ms !== x.ms && ev.source && ev.source.isLocal) { this.wrote.set(g, Date.now()); try { this.prop(rec, 'time').set(rsDur(x.ms)); } catch (e) {} }
+			this.changed();
+			return true;
+		}
+		if (pg === this.p.ruleStoreGuid) {
+			let key = '';
+			try { key = tsbKeyOf(rec.getName() || ''); } catch (e) {}
+			if (key !== RS_CLOCK_KEY && key !== RS_TIME_KEY) return false;
+			if (ev.source && ev.source.isLocal) return true;
+			let v = null;
+			try { v = JSON.parse(this.p.ruleStoreText(rec)); } catch (e) {}
+			if (v) { this.p.ruleRecs.set(key, g); this.take(key, v); this.changed(); }
+			return true;
+		}
+		return false;
+	}
+	/* read our own row once more when the read can be trusted again */
+	later(g) {
+		if (this.laterT) return;
+		this.laterT = setTimeout(() => {
+			this.laterT = null;
+			if (!this.on) return;
+			for (const [k, at] of this.wrote) {
+				if (Date.now() - at < 15000) { this.later(k); continue; }
+				this.wrote.delete(k);
+				const rec = this.data.getRecord(k), x = rec && this.parse(rec);
+				if (x && this.rows.has(k)) this.rows.set(k, x);
+			}
+			this.changed();
+		}, 16000);
+	}
+
+	/* ---------- what a key is ---------- */
+	state(k) { return k && k[0] === 'L' ? ((window.g_universe && window.g_universe.itemsByGuid) || {})[k.slice(1)] || null : null; }
+	recOf(k) { try { return k && k[0] === 'R' ? this.data.getRecord(k.slice(1)) : null; } catch (e) { return null; } }
+	collOf(rec) { try { return (rec._getRow() || {}).pguid || null; } catch (e) { return null; } }
+	isJournal(rec) { return !rec || /^S-/.test(rec.guid || '') || this.journals.has(this.collOf(rec)); }
+	lineText(st) {
+		const out = [], ts = (st && st.text_segments) || [];
+		for (let i = 0; i + 1 < ts.length; i += 2) {
+			const ty = String(ts[i]), v = ts[i + 1];
+			if (ty === 'datetime' || ty === 'hashtag') continue;
+			if (ty === 'ref') { let n = v && v.title; if (!n) { try { n = this.data.getRecord((v && v.guid) || v).getName(); } catch (e) {} } out.push(n || ''); continue; }
+			if (typeof v === 'string') out.push(v);
+			else if (v && typeof v === 'object') out.push(v.title || v.text || '');
+		}
+		return out.join('').replace(/\s+/g, ' ').trim();
+	}
+	nameOf(k, fallback) {
+		if (this.clock && this.clock.k === k && !fallback) fallback = this.clock.n;
+		const st = this.state(k), rec = this.recOf(k);
+		let n = '';
+		try { n = st ? this.lineText(st) : rec ? rec.getName() : ''; } catch (e) {}
+		if (n) return n;
+		if (!fallback) for (const x of this.rows.values()) if (x.k === k) { fallback = x.name; break; }
+		return fallback || 'Untitled';
+	}
+	/* The tasks above a line, nearest first, then its page and the pages that is
+	 * a sub-page of. A journal day is where a line stands, not what it is part of. */
+	parents(k, pg) {
+		const up = [], un = [];
+		const st = this.state(k);
+		if (k[0] === 'L' && !st) return null;
+		for (let n = st && st.parent, i = 0; n && i < 60; n = n.parent, i++) if (n.type === 'task') { up.push('L' + n.guid); un.push(this.lineText(n)); }
+		let rec = k[0] === 'R' ? this.recOf(k) : null;
+		if (k[0] === 'L') { rec = null; try { rec = pg ? this.data.getRecord(pg) : null; } catch (e) {} if (rec && !this.isJournal(rec)) { up.push('R' + rec.guid); un.push(rec.getName() || ''); } else rec = null; }
+		for (let i = 0; rec && i < 10; i++) {
+			let nx = null;
+			try { nx = rec.prop('parent_page').linkedRecord(); } catch (e) {}
+			if (!nx || up.indexOf('R' + nx.guid) >= 0 || 'R' + nx.guid === k) break;
+			up.push('R' + nx.guid); un.push(nx.getName() || ''); rec = nx;
+		}
+		return { up, un };
+	}
+
+	/* ---------- projects ---------- */
+	projName(g) {
+		if (!g) return 'None';
+		if (this.projects[g] === 'c' || this.colls.has(g)) return this.colls.get(g) || 'Collection';
+		try { const r = this.data.getRecord(g); if (r) return r.getName() || 'Untitled'; } catch (e) {}
+		return 'Project';
+	}
+	/* tracked pages this task belongs to: its page, a page it links to, a page
+	 * its page links to in any property; then tracked collections */
+	projectsFor(k, pg) {
+		const pages = new Set(), colls = new Set();
+		const page = (g) => { if (this.projects[g] === 'p') pages.add(g); };
+		const viaRec = (rec) => {
+			if (!rec) return;
+			page(rec.guid);
+			const c = this.collOf(rec);
+			if (this.projects[c] === 'c') colls.add(c);
+			for (const g in this.projects) {
+				if (this.projects[g] !== 'p' || pages.has(g) || g === rec.guid) continue;
+				if (this.linksTo(rec, g)) pages.add(g);
+			}
+		};
+		const st = this.state(k);
+		if (st) for (let n = st, i = 0; n && i < 60; n = n.parent, i++) {
+			const ts = n.text_segments || [];
+			for (let j = 0; j + 1 < ts.length; j += 2) if (String(ts[j]) === 'ref') page((ts[j + 1] && ts[j + 1].guid) || ts[j + 1]);
+		}
+		try { viaRec(k[0] === 'R' ? this.recOf(k) : pg ? this.data.getRecord(pg) : null); } catch (e) {}
+		return pages.size ? [...pages] : [...colls];
+	}
+	linksTo(rec, g) {
+		try {
+			const cfg = this.data.getPluginByGuid(this.collOf(rec)).getConfiguration();
+			for (const f of cfg.fields || []) {
+				if (!f || f.type !== 'record' || f.active === false) continue;
+				for (const r of rec.prop(f.id).linkedRecords() || []) if (r && r.guid === g) return true;
+			}
+		} catch (e) {}
+		return false;
+	}
+	/* The project a session counts in: the one on its row, else the page or
+	 * collection it was on when that is tracked. One each, so an hour is never
+	 * counted twice. */
+	projOf(x) {
+		if (x.j) return x.j;
+		if (x.nj) return null;
+		const g = x.k[0] === 'R' ? x.k.slice(1) : x.pg;
+		if (!g) return null;
+		if (this.projects[g] === 'p') return g;
+		let c = null;
+		try { c = this.collOf(this.data.getRecord(g)); } catch (e) {}
+		return this.projects[c] === 'c' ? c : null;
+	}
+	async option(g) {
+		for (let i = 0; i < 15; i++) {
+			const c = this.logHandle(), cfg = c && c.getConfiguration();
+			const f = cfg && (cfg.fields || []).find((y) => y && (y.id === RS_LOG.proj.id || y.label === RS_LOG.proj.label));
+			if (!f) return false;
+			const name = this.projName(g), had = (f.choices || []).find((o) => o.id === g);
+			if (had && had.label === name) return true;
+			if (had) had.label = name;
+			else (f.choices || (f.choices = [])).push({ id: g, label: name, color: String((f.choices.length * 3 + 2) % 15), icon: '', active: true });
+			await Promise.resolve(c.saveConfiguration(cfg));
+			await tsbSleep(200);
+		}
+		return false;
+	}
+
+	/* ---------- totals ---------- */
+	/* every session, the running one last, each with live parents where known */
+	sessions() {
+		const out = [];
+		for (const x of this.rows.values()) out.push(x);
+		const c = this.clock;
+		if (c) out.push({ g: null, run: true, k: c.k, pg: c.pg, j: c.j || null, nj: c.nj, name: c.n, s: c.s, e: Date.now(), ms: Math.max(0, Date.now() - c.s), day: rsDay0(c.s), o: Date.now(), up: c.up || [], un: c.un || [], note: '' });
+		for (const x of out) {
+			const p = x.k[0] === 'X' ? null : this.parents(x.k, x.pg);
+			x.ups = p ? p.up : x.up; x.uns = p ? p.un : x.un;
+		}
+		return out;
+	}
+	calc() {
+		const list = this.sessions();
+		const now = [], ever = [], proj = new Map();
+		for (const x of list) {
+			ever.push({ k: x.k, ms: x.ms, up: x.ups });
+			/* a repeating task counts from its last Done, itself and as a parent */
+			const at = x.o || x.s;
+			const fits = (k) => at > (this.epoch[k] || 0);
+			const up = x.ups.filter(fits);
+			if (fits(x.k)) now.push({ k: x.k, ms: x.ms, up });
+			else if (up.length) now.push({ k: '-', ms: x.ms, up });
+			const j = this.projOf(x);
+			if (j) proj.set(j, (proj.get(j) || 0) + x.ms);
+		}
+		this.tot = { now: rsTimeTotals(now), ever: rsTimeTotals(ever), proj, list };
+		return this.tot;
+	}
+	running(k) { return !!(this.clock && this.clock.k === k); }
+	since(x) { return (x.o || x.s) > (this.epoch[x.k] || 0); }
+
+	/* ---------- the clock ---------- */
+	/* {k, pg} for what Supertask's shortcuts act on (caret line, page row, Timer row) */
+	target() {
+		if (this.pv && this.pv.k) return { k: this.pv.k, pg: this.pv.pg };
+		const t = this.p.dateTarget();
+		if (!t || t.err) return t && t.err ? t : null;
+		if (t.kind === 'record') return { k: 'R' + t.guid, pg: t.guid };
+		if (t.kind !== 'line') return null;
+		const st = this.state('L' + t.line.lineGuid);
+		if (st && !this.lineText(st)) return null;
+		return { k: 'L' + t.line.lineGuid, pg: t.line.pageGuid || (st && rsRguid(st)) || null };
+	}
+	async key() {
+		if (!this.isReady()) return;
+		const t = this.target();
+		if (t && t.err) { this.p.toast(t.err); return; }
+		if (!t) { if (this.clock) return this.pause(); this.p.toast('Put the caret on a task first.'); return; }
+		return this.toggle(t.k, t.pg);
+	}
+	isReady() {
+		if (this.ready) return true;
+		this.p.toast('Time Log is still loading. Try again in a moment.');
+		return false;
+	}
+	toggle(k, pg) { return this.running(k) ? this.pause() : this.begin(k, pg); }
+	/* `c` as a finished row; under a minute is a slip and is not kept */
+	bank(c, end) {
+		if (!c || end - c.s < RS_MIN) return null;
+		return this.add({ k: c.k, pg: c.pg, name: this.nameOf(c.k, c.n), j: c.j || null, nj: c.nj, s: c.s, e: end, up: c.up, un: c.un });
+	}
+	async begin(k, pg) {
+		if (!this.isReady()) return;
+		const now = Date.now(), prev = this.clock, saved = this.bank(prev, now);
+		const p = this.parents(k, pg) || { up: [], un: [] };
+		const c = this.clock = { k, pg: pg || null, n: this.nameOf(k, ' ').trim() || 'Untitled', j: null, nj: false, s: now, a: now, up: p.up, un: p.un };
+		/* the project of the last session on it, else what it belongs to */
+		let was = null;
+		for (const x of this.rows.values()) if (x.k === k && (!was || x.s + x.day > was.s + was.day)) was = x;
+		let ask = null;
+		if (was && (was.nj || (was.j && this.projects[was.j]))) { c.j = was.j; c.nj = was.nj; }
+		else { const l = this.projectsFor(k, pg); if (l.length === 1) c.j = l[0]; else if (l.length > 1) ask = l; }
+		this.put(RS_CLOCK_KEY);
+		this.changed();
+		const undo = () => { if (this.clock === c) { this.clock = prev || null; if (saved) this.drop(saved); this.put(RS_CLOCK_KEY); this.changed(); } };
+		this.p.toast((saved ? 'Saved ' + rsDur(saved.ms) + ' on ' + saved.name + '. Now timing ' : 'Timing ') + c.n + '.', prev ? undo : null);
+		if (ask) this.askProject(c, ask);
+	}
+	pause(end, word) {
+		const c = this.clock;
+		if (!c || !this.isReady()) return null;
+		const saved = this.bank(c, end || Date.now());
+		this.clock = null;
+		this.put(RS_CLOCK_KEY);
+		this.changed();
+		const undo = () => { if (this.clock) return; this.clock = c; if (saved) this.drop(saved); this.put(RS_CLOCK_KEY); this.changed(); };
+		this.p.toast((word ? word + ' ' : '') + (saved ? 'Saved ' + rsDur(saved.ms) + ' on ' + saved.name + '.' : 'Under a minute on ' + this.nameOf(c.k, c.n) + ', so nothing was saved.'), undo);
+		return saved;
+	}
+	/* a task or page was marked done, on this device */
+	onDone(k) { if (this.on && this.ready && this.p.timeStopDone !== false && this.running(k)) this.pause(null, 'Done.'); }
+	/* a repeating task moved on to its next time, which starts from zero */
+	onNext(k) {
+		if (!this.on || !this.ready) return;
+		if (this.running(k)) { this.bank(this.clock, Date.now()); this.clock.s = this.clock.a = Date.now() + 2; this.put(RS_CLOCK_KEY); }
+		if (!this.sessions().some((x) => x.k === k || x.ups.indexOf(k) >= 0)) return;
+		this.epoch[k] = Date.now() + 1;
+		this.put(RS_TIME_KEY);
+		this.changed();
+	}
+	askProject(c, list) {
+		const el = this.anchorEl(c.k) || document.querySelector('.panel.focused-panel') || document.body;
+		const items = list.map((g) => ({ v: g, label: this.projName(g), icon: this.projects[g] === 'c' ? 'ti-folder' : 'ti-file-text' })).concat([{ v: '-', label: 'No Project', icon: 'ti-x' }]);
+		rsMenu(el, items, null, (g) => { if (this.clock !== c) return; c.j = g === '-' ? null : g; c.nj = g === '-'; this.put(RS_CLOCK_KEY); this.changed(); },
+			{ search: false, width: 280, alignTo: el, controlRef: () => el });
+	}
+
+	/* ---------- sessions: add, change, remove ---------- */
+	when(x) {
+		const at = (ms) => { const d = new Date(ms); return DateTime.dateAndTime(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()); };
+		if (!x.s) { const d = new Date(x.day); return DateTime.dateOnly(d.getFullYear(), d.getMonth(), d.getDate()).value(); }
+		const a = at(x.s);
+		a.setRangeEnd(at(x.e));
+		return a.value();
+	}
+	add(v) {
+		const x = { g: null, k: v.k, pg: v.pg || null, nj: !!v.nj, o: Date.now(), up: v.up || [], un: v.un || [], name: v.name || 'Untitled', note: '', s: v.s || 0, e: v.e || 0, ms: v.s ? v.e - v.s : v.ms, day: v.s ? rsDay0(v.s) : v.day, j: v.j || null };
+		let g = null;
+		try { g = this.logColl.createRecord(x.name); } catch (e) {}
+		if (!g) { this.p.toast('Could not write to Time Log.'); return null; }
+		x.g = g;
+		this.rows.set(g, x); this.wrote.set(g, Date.now()); this.later(g);
+		this.q = this.q.then(async () => {
+			let rec = null;
+			for (let i = 0; i < 40 && !rec; i++) { try { const r = this.data.getRecord(g); if (r && this.prop(r, 'when')) rec = r; } catch (e) {} if (!rec) await tsbSleep(50); }
+			if (!rec) throw new Error('row');
+			if (!this.rows.has(g)) return; /* undone meanwhile */
+			this.prop(rec, 'when').set(this.when(x));
+			this.prop(rec, 'time').set(rsDur(x.ms));
+			this.prop(rec, 'data').set(tsbPack(JSON.stringify({ k: x.k, pg: x.pg, nj: x.nj || undefined, o: x.o, up: x.up, un: x.un })));
+			if (x.j && await this.option(x.j)) this.prop(this.data.getRecord(g), 'proj').setChoice([x.j]);
+			this.wrote.set(g, Date.now());
+		}).catch(() => this.p.toast('Could not write to Time Log.'));
+		return x;
+	}
+	change(x) {
+		this.wrote.set(x.g, Date.now()); this.later(x.g);
+		const rec = this.data.getRecord(x.g);
+		if (!rec) { this.p.toast('That session is gone from Time Log.'); return; }
+		this.prop(rec, 'when').set(this.when(x));
+		this.prop(rec, 'time').set(rsDur(x.ms));
+		if (this.prop(rec, 'note').text() !== x.note) this.prop(rec, 'note').set(x.note || '');
+		this.changed();
+	}
+	/* to the trash, where he can take it back; undoable from the toast too */
+	drop(x) {
+		this.rows.delete(x.g); this.wrote.delete(x.g);
+		this.q = this.q.then(async () => {
+			for (let i = 0; i < 40; i++) { const r = this.data.getRecord(x.g); if (r) { r.trash(); return; } await tsbSleep(50); }
+		}).catch(() => {});
+	}
+	remove(x) {
+		this.drop(x);
+		this.changed();
+		this.p.toast('Session of ' + rsDur(x.ms) + ' moved to the trash.', () => {
+			this.rows.set(x.g, x); this.wrote.set(x.g, Date.now()); this.later(x.g);
+			this.q = this.q.then(() => { const r = this.data.getRecord(x.g); if (r && r.untrash) return r.untrash(); }).catch(() => {});
+			this.changed();
+		});
+	}
+	/* his choice in the box: every session of the task, and the clock when it runs */
+	setProject(k, g) {
+		const nj = !g;
+		if (this.running(k)) { this.clock.j = g; this.clock.nj = nj; this.put(RS_CLOCK_KEY); }
+		const list = [...this.rows.values()].filter((x) => x.k === k && (x.j !== g || x.nj !== nj));
+		for (const x of list) { x.j = g; x.nj = nj; this.wrote.set(x.g, Date.now()); this.later(x.g); }
+		this.changed();
+		this.q = this.q.then(async () => {
+			if (g && list.length) await this.option(g);
+			for (const x of list) {
+				const r = this.data.getRecord(x.g);
+				if (!r) continue;
+				this.prop(r, 'proj').setChoice(g ? [g] : []);
+				this.prop(r, 'data').set(tsbPack(JSON.stringify({ k: x.k, pg: x.pg, nj: nj || undefined, o: x.o, up: x.up, un: x.un })));
+				await tsbSleep(30);
+			}
+		}).catch(() => {});
+	}
+
+	/* ---------- Track as Project ---------- */
+	/* what the active panel shows: {g, kind, name}, a page or a collection */
+	here(panel) {
+		const p = panel || this.p.ui.getActivePanel();
+		if (!p) return null;
+		let r = null, c = null;
+		try { r = p.getActiveRecord && p.getActiveRecord(); } catch (e) {}
+		if (r && r.guid) return this.isJournal(r) ? { err: 'A journal day cannot be a project.' } : { g: r.guid, kind: 'p', name: r.getName() || 'Untitled' };
+		try { c = p.getActiveCollection && p.getActiveCollection(); } catch (e) {}
+		if (c) { const g = c.getGuid(); if (g === this.logGuid || this.journals.has(g)) return { err: 'This collection cannot be a project.' }; return { g, kind: 'c', name: c.getName() || 'Collection' }; }
+		return null;
+	}
+	async track() {
+		if (!this.isReady()) return;
+		const h = this.here();
+		if (!h || h.err) { this.p.toast((h && h.err) || 'Open the page or collection first.'); return; }
+		if (h.kind === 'c') this.colls.set(h.g, h.name);
+		if (this.projects[h.g]) { delete this.projects[h.g]; this.put(RS_TIME_KEY); this.changed(); this.p.toast(h.name + ' is no longer tracked as a project. Its sessions stay in Time Log.'); return; }
+		this.projects[h.g] = h.kind;
+		this.put(RS_TIME_KEY);
+		this.changed();
+		this.p.toast('Tracking time on ' + h.name + ' as a project.');
+		/* sessions already there get the project on their row too */
+		const list = [...this.rows.values()].filter((x) => !x.j && !x.nj && this.projOf(x) === h.g);
+		if (list.length) this.q = this.q.then(async () => {
+			await this.option(h.g);
+			for (const x of list) { const r = this.data.getRecord(x.g); if (!r) continue; x.j = h.g; this.wrote.set(x.g, Date.now()); this.prop(r, 'proj').setChoice([h.g]); await tsbSleep(30); }
+			this.later(list[0].g);
+		}).catch(() => {});
+	}
+
+	/* ---------- drawing ---------- */
+	changed() {
+		if (!this.on) return;
+		if (this.clock && !this.timer) this.timer = setInterval(() => this.tick(), 1000);
+		if (!this.clock && this.timer) { clearInterval(this.timer); this.timer = null; }
+		this.refresh();
+		this.bar();
+		if (this.pv) this.render();
+		this.say();
+	}
+	tick() {
+		if (!this.clock || !this.on) return;
+		this.bar();
+		const m = Math.floor((Date.now() - this.clock.s) / RS_MIN);
+		if (m !== this.min) { this.min = m; this.refresh(); this.say(); if (this.pv) this.live(true); }
+		else if (this.pv) this.live();
+		if (!document.hidden) this.maybeAsk();
+	}
+	paint() {
+		const el = document.createElement('span');
+		el.style.cssText = 'position:absolute;visibility:hidden';
+		document.body.appendChild(el);
+		const c = (v) => { el.style.color = ''; el.style.color = v; return getComputedStyle(el).color; };
+		const t = 'var(--text-color)', a = 'var(--color-primary-400, var(--color-primary-500))';
+		this.ink = { off: c('color-mix(in srgb,' + t + ' 66%,transparent)'), hi: c(t), run: c(a) };
+		el.remove();
+	}
+	img(name, color) { return "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + RS_SVG[name] + '</svg>') + "\")"; }
+	/* which rows on screen show which key, embeds and search rows included */
+	surfaces() {
+		const by = (window.g_universe && window.g_universe.itemsByGuid) || {};
+		const has = (k) => this.tot.now.all.has(k) || this.running(k);
+		const out = [];
+		const line = (dom, st) => {
+			const ref = st.props && st.props.itemref;
+			if (ref) { if (has('L' + ref)) out.push([dom, 'L' + ref, by[ref] ? rsRguid(by[ref]) : null]); return; }
+			if (has('L' + dom)) out.push([dom, 'L' + dom, rsRguid(st)]);
+		};
+		for (const g in by) { const st = by[g]; if (st && !st.is_trashed && !st.is_deleted) line(g, st); }
+		try {
+			for (const lv of window.g_universe.listviews || []) for (const c of lv.containers || []) {
+				const m = c.items_by_guid || {};
+				for (const vg in m) { const st = m[vg] && m[vg].state; if (st && st.is_virtual) line(vg, st); }
+			}
+		} catch (e) {}
+		for (const t of this.p.pcTargets()) { const k = 'R' + t.recGuid; if ((this.shown(k) || this.running(k)) && !this.isJournal(this.recOf(k))) out.push([t.domGuid, k, t.recGuid]); }
+		return out;
+	}
+	/* what a chip says: a project's own sum, else this time's total */
+	total(k) {
+		const g = k.slice(1);
+		if (k[0] === 'R' && this.projects[g]) return this.tot.proj.get(g) || 0;
+		return this.tot.now.all.get(k) || 0;
+	}
+	/* a page shows a total when it is a project or a task itself; a page of notes
+	 * with a timed line on it does not */
+	shown(k) {
+		const g = k.slice(1);
+		if (!this.total(k)) return false;
+		if (k[0] !== 'R' || this.projects[g] || this.tot.ever.own.has(k)) return true;
+		try { return !!this.p.pcState(g); } catch (e) { return false; }
+	}
+	schedule() { if (this.on && !this.pend) this.pend = setTimeout(() => { this.pend = null; if (this.on) this.refresh(); }, 60); }
+	refresh() {
+		if (!this.on || !this.ready || this.p.dead) return;
+		this.calc();
+		if (!this.ink) this.paint();
+		this.lit.clear();
+		const off = [], run = [];
+		let css = '';
+		const say = (sel, k, big) => {
+			const r = this.running(k);
+			(r ? run : off).push(sel);
+			css += sel + '{content:' + JSON.stringify(rsDur(this.total(k))) + '}\n';
+			return r;
+		};
+		for (const [dom, k, pg] of this.surfaces()) {
+			const sel = '.listitem[data-guid="' + dom + '"] > .line-div > span:last-child::after';
+			this.lit.set(dom, { k, pg, run: say(sel, k), sel });
+		}
+		/* the page's title, and a tracked collection's */
+		this.heads = [];
+		const big = [];
+		try {
+			for (const p of this.p.ui.getPanels() || []) {
+				const h = this.here(p);
+				if (!h || h.err) continue;
+				const k = (h.kind === 'c' ? 'C' : 'R') + h.g;
+				if (h.kind === 'c' ? !this.projects[h.g] || !this.tot.proj.get(h.g) : !this.shown(k) && !this.running(k)) continue;
+				const el = p.getElement().closest('.panel').querySelector('.panel-heading[data-cid]');
+				if (!el) continue;
+				const sel = '.panel-heading[data-cid="' + el.getAttribute('data-cid') + '"] h1.title.id--h1::after';
+				big.push(sel);
+				if (h.kind === 'c') { off.push(sel); css += sel + '{content:' + JSON.stringify(rsDur(this.tot.proj.get(h.g))) + '}\n'; } else say(sel, k);
+				this.heads.push({ cid: el.getAttribute('data-cid'), k, pg: h.g, sel, run: this.running(k) });
+			}
+		} catch (e) {}
+		const look = (list, color, bg, icon) => list.length ? list.join(',\n') + '{display:inline-block;box-sizing:border-box;margin-left:8px;padding:0 6px 0 20px;height:20px;line-height:20px;border-radius:var(--radius-normal,3px);vertical-align:middle;position:relative;top:-1px;'
+			+ 'font-size:12px;font-weight:400;font-style:normal;letter-spacing:0;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums;color:' + color + ';background:' + this.img(icon, color) + ' 5px 50% / 12px 12px no-repeat ' + bg + '}\n' : '';
+		css = look(off, this.ink.off, 'color-mix(in srgb,var(--text-color) 8%,transparent)', 'watch')
+			+ look(run, this.ink.run, 'color-mix(in srgb,' + this.ink.run + ' 15%,transparent)', 'pause')
+			+ (big.length ? big.join(',\n') + '{height:24px;line-height:24px;font-size:13px;margin-left:12px;padding:0 8px 0 26px;top:-2px;background-size:14px 14px;background-position:7px 50%}\n' : '') + css;
+		if (this.sheet.textContent !== css) this.sheet.textContent = css;
+	}
+	/* the drawn box of a chip: it ends the last text rect of its span or title */
+	box(el, big) {
+		const cs = getComputedStyle(el, '::after');
+		if (!cs.content || cs.content === 'none') return null;
+		const w = parseFloat(cs.width) || 0, h = parseFloat(cs.height) || 20;
+		const rs = [...el.getClientRects()], r = rs[rs.length - 1];
+		if (!r) return null;
+		if (!big) return { left: r.right - w, right: r.right, top: r.top - 4, bottom: r.bottom + 4, go: 20 };
+		/* a title is a block: measure where its text ends */
+		const g = document.createRange(); g.selectNodeContents(el);
+		const ts = [...g.getClientRects()], t = ts[ts.length - 1];
+		if (!t) return null;
+		let left = t.right + 12, top = t.top, bottom = t.bottom;
+		if (left + w > r.right + 1) { left = r.left; top = t.bottom; bottom = r.bottom; }
+		return { left, right: left + w, top, bottom, go: 26 };
+	}
+	hit(e) {
+		const t = e.target;
+		if (!t || !t.closest || (!this.lit.size && !this.heads.length)) return null;
+		let info = null, el = null, big = false;
+		const row = t.closest('.listitem[data-guid]');
+		if (row) { info = this.lit.get(row.getAttribute('data-guid')); el = info && row.querySelector(':scope > .line-div > span:last-child'); }
+		else {
+			const h = t.closest('h1.title.id--h1'), ph = h && h.closest('.panel-heading[data-cid]');
+			info = ph && this.heads.find((x) => x.cid === ph.getAttribute('data-cid')); el = h; big = true;
+		}
+		if (!info || !el) return null;
+		const b = this.box(el, big);
+		if (!b || e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return null;
+		return { info, rect: b, half: e.clientX < b.left + b.go ? 'go' : 'tm' };
+	}
+	hover(e) {
+		if (e.pointerType === 'touch') return;
+		const h = this.hit(e);
+		const id = h ? h.info.sel + h.half + h.info.run : '';
+		if (id === this.hov) return;
+		this.hov = id;
+		let css = '';
+		if (h) {
+			const run = h.info.run, ink = run ? this.ink.run : this.ink.hi, big = h.info.sel.indexOf('panel-heading') >= 0;
+			const lift = run ? 'color-mix(in srgb,' + this.ink.run + ' 12%,transparent)' : 'color-mix(in srgb,var(--text-color) 10%,transparent)';
+			const at = big ? '7px 50% / 14px 14px' : '5px 50% / 12px 12px', w = h.rect.go + 'px';
+			const base = run ? 'color-mix(in srgb,' + this.ink.run + ' 15%,transparent)' : 'color-mix(in srgb,var(--text-color) 8%,transparent)';
+			/* a collection has no clock of its own: all of its chip opens the box */
+			const go = h.half === 'go' && h.info.k[0] !== 'C';
+			css = h.info.sel.replace('::after', '') + '{cursor:pointer}\n' + h.info.sel + '{' + (go
+				? 'background:' + this.img(run ? 'pause' : 'play', ink) + ' ' + at + ' no-repeat,linear-gradient(90deg,' + lift + ' ' + w + ',transparent ' + w + ') ' + base
+				: 'color:' + ink) + '}';
+		}
+		this.hoverSheet.textContent = css;
+	}
+	/* The whole press is ours, or Thymer puts the caret there (or opens the
+	 * title for editing); the click acts, so a scroll that starts on a chip on
+	 * the phone does nothing. */
+	press(e) {
+		if (e.button || !this.ready) return;
+		const h = this.hit(e);
+		if (!h) return;
+		e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+		if (e.type === 'pointerdown' && this.pv) { this.again = this.pv.k === h.info.k || this.pv.j === h.info.pg; this.close(); }
+		if (e.type !== 'click') return;
+		const again = this.again; this.again = false;
+		const { k, pg } = h.info;
+		if (h.half === 'go' && k[0] !== 'C') { this.toggle(k, pg); return; }
+		if (again) return; /* a second press on the time closes the box */
+		this.open(k, pg, h.rect);
+	}
+	anchorEl(k) {
+		for (const [g, i] of this.lit) if (i.k === k) for (const el of document.querySelectorAll('.listitem[data-guid="' + g + '"]')) if (el.offsetParent) return el;
+		return null;
+	}
+
+	/* the clock in the status bar: nothing there unless it runs */
+	bar() {
+		const c = this.clock;
+		if (!c || !this.ready) { if (this.sbi) { try { this.sbi.remove(); } catch (e) {} this.sbi = null; } return; }
+		let el = this.sbi && this.sbi.getElement();
+		if (!el || !el.isConnected) {
+			try { if (this.sbi) this.sbi.remove(); } catch (e) {}
+			try { this.sbi = this.p.ui.addStatusBarItem({ label: '', tooltip: '', onClick: () => {} }); el = this.sbi.getElement(); } catch (e) { return; }
+			if (!el) return;
+			el.classList.add('rs-tbar');
+			el.innerHTML = '<button type="button" class="rs-tbar-go ti ti-player-pause" aria-label="Pause clock"></button><button type="button" class="rs-tbar-nm"><b></b><span></span></button>';
+			el.addEventListener('click', (e) => {
+				e.stopPropagation();
+				if (!this.clock) return;
+				if (e.target.closest('.rs-tbar-go')) { this.pause(); return; }
+				if (this.barShut && Date.now() - this.barShut < 400) return;
+				const r = el.getBoundingClientRect();
+				this.open(this.clock.k, this.clock.pg, { left: r.left, right: r.right, top: r.top, bottom: r.bottom, up: true });
+			}, true);
+		}
+		const b = el.querySelector('b'), s = el.querySelector('.rs-tbar-nm span');
+		const t = rsDurClock(Date.now() - c.s), n = this.nameOf(c.k, c.n);
+		if (b.textContent !== t) b.textContent = t;
+		if (s.textContent !== n) s.textContent = n;
+	}
+
+	/* ---------- the box ---------- */
+	open(k, pg, rect) {
+		if (!this.isReady()) return;
+		this.close();
+		this.p.refreshMenuColors();
+		const g = k.slice(1), proj = k[0] === 'C' || !!this.projects[g];
+		this.pv = { k: k[0] === 'C' ? null : k, pg, j: proj ? g : null, every: false, span: 'all', edit: null, text: '', rect, back: document.activeElement };
+		const el = this.el = document.createElement('div');
+		el.className = 'rs-tp' + (rsTouchUI() ? ' is-sheet' : '') + (proj ? ' is-proj' : '');
+		el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Time spent'); el.tabIndex = -1;
+		document.body.appendChild(el);
+		this.p.shieldKeys(el);
+		el.addEventListener('mousedown', (e) => { e.stopPropagation(); if (!e.target.closest('input')) e.preventDefault(); });
+		for (const t of ['pointerup', 'mouseup', 'dblclick']) el.addEventListener(t, (e) => e.stopPropagation());
+		el.addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('[data-t]'); if (b) this.act(b.getAttribute('data-t'), b); });
+		el.addEventListener('input', (e) => this.typed(e.target));
+		this.outside = (e) => {
+			if (el.contains(e.target) || (rsM.el && rsM.el.contains(e.target)) || (e.target.closest && e.target.closest('.rs-minical'))) return;
+			if (this.sbi && this.sbi.getElement() && this.sbi.getElement().contains(e.target)) this.barShut = Date.now();
+			this.close();
+		};
+		setTimeout(() => { if (this.pv) document.addEventListener('pointerdown', this.outside, true); }, 0);
+		this.keys = (e) => {
+			if (rsM.el) return;
+			if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (this.pv.edit) { this.pv.edit = null; this.render(); } else this.close(true); return; }
+			if (!el.contains(e.target)) return;
+			if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.stopPropagation(); this.act(this.pv.edit ? 'save' : 'add'); }
+		};
+		window.addEventListener('keydown', this.keys, true);
+		this.render();
+		this.place();
+		if (!rsTouchUI()) (el.querySelector('.rs-tp-add') || el).focus({ preventScroll: true });
+	}
+	close(refocus) {
+		if (!this.pv) return;
+		const back = this.pv.back;
+		this.pv = null;
+		document.removeEventListener('pointerdown', this.outside, true);
+		window.removeEventListener('keydown', this.keys, true);
+		rsCloseMenu();
+		document.querySelectorAll('.rs-minical').forEach((m) => m.remove());
+		if (this.el) this.el.remove();
+		this.el = null;
+		if (refocus && back && back.isConnected && back.focus) back.focus({ preventScroll: true });
+	}
+	place() {
+		const el = this.el, a = this.pv.rect;
+		if (el.classList.contains('is-sheet')) return;
+		const sb = document.querySelector('.statusbar'), sr = sb && sb.getBoundingClientRect();
+		const floor = (sr && sr.height ? sr.top : window.innerHeight) - 8;
+		const w = el.offsetWidth, h = el.offsetHeight;
+		let top = a.bottom + 4;
+		if (a.up) top = floor - h; else if (top + h > floor) top = a.top - h - 4 > 8 ? a.top - h - 4 : Math.max(8, floor - h);
+		el.style.left = Math.max(8, Math.min(a.left, window.innerWidth - w - 8)) + 'px';
+		el.style.top = top + 'px';
+		el.style.maxHeight = (floor - Math.max(8, top)) + 'px';
+	}
+	/* after it grew: only as far up as it must */
+	settle() {
+		const el = this.el;
+		if (!el || el.classList.contains('is-sheet')) return;
+		el.style.maxHeight = '';
+		const sb = document.querySelector('.statusbar'), sr = sb && sb.getBoundingClientRect();
+		const floor = (sr && sr.height ? sr.top : window.innerHeight) - 8, r = el.getBoundingClientRect();
+		if (this.pv.rect.up) el.style.top = Math.max(8, floor - r.height) + 'px';
+		else if (r.bottom > floor) el.style.top = Math.max(8, floor - r.height) + 'px';
+		el.style.maxHeight = (floor - 8) + 'px';
+	}
+	live(all) {
+		if (all) { this.render(); return; }
+		const c = this.clock, el = this.el;
+		if (!c || !el) return;
+		const t = el.querySelector('[data-live="run"]');
+		if (t) t.textContent = rsDur(Date.now() - c.s);
+		const b = el.querySelector('[data-live="total"]');
+		if (b) { const ms = +b.getAttribute('data-ms') + Date.now() - +b.getAttribute('data-at'); b.textContent = rsDur(ms) + ' ' + Math.floor(ms / 1000) % 60 + 's'; }
+	}
+	render() {
+		const el = this.el, v = this.pv;
+		if (!el || !v) return;
+		this.calc();
+		const f = el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' ? document.activeElement : null;
+		const keep = f && f.getAttribute('data-f') ? { f: f.getAttribute('data-f'), a: f.selectionStart, b: f.selectionEnd } : null;
+		const sc = el.querySelector('.rs-tp-list'), top = sc ? sc.scrollTop : 0;
+		el.innerHTML = v.j ? this.projectHTML() : this.taskHTML();
+		const sc2 = el.querySelector('.rs-tp-list'); if (sc2) sc2.scrollTop = top;
+		if (keep) { const n = el.querySelector('[data-f="' + keep.f + '"]'); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(keep.a, keep.b); } catch (e) {} } }
+		this.live();
+		this.settle();
+	}
+	row(a, b, cls, extra) { return '<div class="rs-tp-row ' + (cls || '') + '"><span class="rs-tp-n">' + a + '</span><span class="rs-tp-r">' + (extra || '') + '<span class="rs-tp-t">' + b + '</span></span></div>'; }
+	taskHTML() {
+		const v = this.pv, k = v.k, run = this.running(k), list = this.tot.list;
+		const rep = !!this.epoch[k] || this.repeats(k), every = rep && v.every;
+		const own = list.filter((x) => x.k === k && (every || this.since(x))).sort((a, b) => (b.s || b.day) - (a.s || a.day));
+		const T = every ? this.tot.ever : this.tot.now;
+		const total = T.all.get(k) || 0, ownMs = T.own.get(k) || 0;
+		const btn = (t, label, icon, cls) => '<button type="button" class="rs-tp-btn ' + (cls || '') + '" data-t="' + t + '">' + (icon ? '<span class="ti ' + icon + '"></span>' : '') + label + '</button>';
+		/* what is right under it, each with everything under that */
+		const kids = new Map();
+		for (const x of list) {
+			const i = x.ups.indexOf(k);
+			if (i < 0 || !(every || (x.o || x.s) > (this.epoch[k] || 0))) continue;
+			const ck = i ? x.ups[i - 1] : x.k, n = kids.get(ck) || { ms: 0, run: false, name: i ? x.uns[i - 1] : x.name };
+			n.ms += x.ms; n.run = n.run || !!x.run; kids.set(ck, n);
+		}
+		const sub = kids.size;
+		const right = run ? 'Clock running' : every || !rep ? (sub ? sub + (sub === 1 ? ' sub-task' : ' sub-tasks') : own.length + (own.length === 1 ? ' session' : ' sessions')) : rsDur(this.tot.ever.all.get(k) || 0) + ' in total';
+		const x0 = own[0], j = run ? this.projOf(own.find((x) => x.run) || x0) : x0 ? this.projOf(x0) : (this.projectsFor(k, v.pg)[0] || null);
+		let h = '<div class="rs-tp-head"><h2>' + rsEsc(this.nameOf(k)) + (rep ? '<span class="ti ti-repeat"></span>' : '') + '</h2>'
+			+ (rep ? '<div class="rs-tp-tabs"><button type="button" data-t="this"' + (every ? '' : ' class="is-on"') + '>This Time</button><button type="button" data-t="every"' + (every ? ' class="is-on"' : '') + '>Every Time</button></div>' : '')
+			+ '<div class="rs-tp-sum"><b' + (run ? ' class="is-run" data-live="total" data-ms="' + total + '" data-at="' + Date.now() + '"' : '') + '>' + rsDur(total) + '</b><span>' + right + '</span></div>'
+			+ (v.edit ? '' : '<div class="rs-tp-row rs-tp-proj"><span class="rs-tp-mut">Project</span><button type="button" class="rs-tp-pick" data-t="proj">' + rsEsc(this.projName(j)) + '<span class="ti ti-chevron-down"></span></button></div>') + '</div>';
+		if (v.edit) return h + this.editHTML();
+		if (sub) h += '<div class="rs-tp-sec">' + (ownMs ? this.row('This task', rsDur(ownMs), run ? 'is-run' : '') : '')
+			+ [...kids].sort((a, b) => b[1].ms - a[1].ms).map(([ck, n]) => this.row(rsEsc(this.nameOf(ck, n.name)), rsDur(n.ms), n.run ? 'is-run' : '')).join('') + '</div>';
+		if (own.length) h += '<div class="rs-tp-sec rs-tp-list"><div class="rs-tp-cap">' + (sub ? 'Sessions on this task' : 'Sessions') + '</div>' + own.map((x) => {
+			const when = '<span class="rs-tp-hi">' + rsDayLabel(x.s || x.day) + '</span>' + (x.run ? ' ' + rsHM(x.s) + ', still running' : x.s ? ' ' + rsHM(x.s) + ' to ' + rsHM(x.e) : '') + (x.note ? '<span class="rs-tp-note">' + rsEsc(x.note) + '</span>' : '');
+			return x.run ? this.row(when, '<span data-live="run">' + rsDur(x.ms) + '</span>', 'is-run')
+				: this.row(when, rsDur(x.ms), 'has-acts', '<span class="rs-tp-acts"><button type="button" class="ti ti-pencil" aria-label="Edit this session" data-t="edit" data-g="' + x.g + '"></button><button type="button" class="ti ti-trash" aria-label="Delete this session" data-t="del" data-g="' + x.g + '"></button></span>');
+		}).join('') + '</div>';
+		h += '<div class="rs-tp-sec"><input type="text" class="rs-tp-in rs-tp-add" data-f="add" autocomplete="off" spellcheck="false" aria-label="Add time" placeholder="' + (rsTouchUI() ? 'Add time: 1h 30m' : 'Add time: 1h 30m, or 10:00 to 11:30') + '" value="' + rsEsc(v.text) + '"><div class="rs-tp-read">' + this.readBack() + '</div></div>';
+		return h + '<div class="rs-tp-foot">' + btn('clock', (run ? 'Pause Clock' : 'Start Clock') + (rsTouchUI() ? '' : '<kbd>' + KEY_CLOCK + '</kbd>'), run ? 'ti-player-pause' : 'ti-player-play', 'is-main')
+			+ '<button type="button" class="rs-tp-link" data-t="log">Open Time Log<span class="ti ti-arrow-up-right"></span></button></div>';
+	}
+	repeats(k) {
+		const g = k.slice(1);
+		if (k[0] === 'R') return !!(this.p.pageRules && this.p.pageRules[g]);
+		const st = this.state(k);
+		return !!(st && ((st.props && st.props.rs_recur) || (this.p.recurKnown && this.p.recurKnown.get(g))));
+	}
+	editHTML() {
+		const ed = this.pv.edit, d = new Date(ed.day), bad = ed.bad ? ' is-bad' : '';
+		const fld = (label, inner) => '<label><span>' + label + '</span>' + inner + '</label>';
+		const day = d.getDate() + ' ' + RS_MON[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
+		const inp = (f, val, ph) => '<input type="text" class="rs-tp-in" data-f="' + f + '" autocomplete="off" spellcheck="false" placeholder="' + (ph || '') + '" value="' + rsEsc(val) + '">';
+		return '<div class="rs-tp-sec"><div class="rs-tp-cap">Edit session</div><div class="rs-tp-grid' + (ed.clock ? '' : ' is-two') + '">'
+			+ fld('Day', '<button type="button" class="rs-tp-in" data-t="day">' + day + '</button>')
+			+ (ed.clock ? fld('From', inp('from', ed.from, '08:05')) + fld('To', inp('to', ed.to, '09:30')) : fld('Length', inp('len', ed.len, '1h 30m'))) + '</div>'
+			+ '<div class="rs-tp-grid is-one">' + fld('Note', inp('note', ed.note, 'What you did')) + '</div>'
+			+ '<div class="rs-tp-sum rs-tp-len' + bad + '"><span>Length</span><b>' + this.editLen() + '</b></div></div>'
+			+ '<div class="rs-tp-foot"><button type="button" class="rs-tp-link" data-t="del" data-g="' + ed.g + '"><span class="ti ti-trash"></span>Delete</button><span class="rs-tp-r"><button type="button" class="rs-tp-btn" data-t="cancel">Cancel</button><button type="button" class="rs-tp-btn is-main" data-t="save">Save</button></span></div>';
+	}
+	/* the times in the form as a session, or null */
+	editTimes() {
+		const ed = this.pv.edit;
+		if (!ed.clock) { const ms = rsDurParse(ed.len); return ms ? { s: 0, e: 0, ms, day: ed.day } : null; }
+		const d = new Date(ed.day);
+		const r = rsTimeParse(ed.from.trim().replace(/^(\d{1,2})$/, '$1:00') + ' to ' + ed.to.trim().replace(/^(\d{1,2})$/, '$1:00'), d, () => null);
+		if (!r || !r.s) return null;
+		/* untouched times keep their seconds */
+		const s = ed.s && rsHM(ed.s) === rsHM(r.s) && rsDay0(ed.s) === ed.day ? ed.s : r.s, e = ed.e && Math.abs(ed.e - r.e) < RS_MIN ? ed.e : r.e;
+		return { s, e, ms: e - s, day: ed.day };
+	}
+	editLen() { const t = this.editTimes(); return t ? rsDur(t.ms) : 'Type both times, like 08:05 and 09:30'; }
+	beginEdit(x) { this.pv.edit = { g: x.g, clock: !!x.s, s: x.s, e: x.e, day: x.day, from: x.s ? rsHM(x.s) : '', to: x.e ? rsHM(x.e) : '', len: rsDur(x.ms), note: x.note || '' }; this.render(); }
+	readBack() {
+		const v = this.pv;
+		if (!v.text.trim()) return '';
+		const r = this.parseAdd();
+		if (!r) return '<span>Try 1h 30m, 10:00 to 11:30, or 45m yesterday</span>';
+		const d = new Date(r.s || r.day), day = RS_WDAY[d.getDay()] + ' ' + d.getDate() + ' ' + RS_MON[d.getMonth()];
+		return '<span>' + day + ', ' + rsDur(r.ms) + '</span>' + (rsTouchUI() ? '<button type="button" class="rs-tp-link" data-t="add">Add</button>' : '<kbd>Enter adds it</kbd>');
+	}
+	parseAdd() {
+		const r = rsTimeParse(this.pv.text, new Date(), (t) => { const d = rsParseDate(t), p = d && d.getParts(); return p && p.year !== undefined ? { y: p.year, m: p.month, d: p.day } : null; });
+		if (!r) return null;
+		return r.s ? { s: r.s, e: r.e, ms: r.e - r.s, day: rsDay0(r.s) } : { s: 0, e: 0, ms: r.ms, day: new Date(r.day.y, r.day.m, r.day.d).getTime() };
+	}
+	typed(t) {
+		const f = t.getAttribute && t.getAttribute('data-f'), v = this.pv;
+		if (!f || !v) return;
+		if (f === 'add') { v.text = t.value; this.el.querySelector('.rs-tp-read').innerHTML = this.readBack(); this.settle(); return; }
+		v.edit[f] = t.value;
+		if (f !== 'note') this.el.querySelector('.rs-tp-len b').textContent = this.editLen();
+	}
+	/* ---------- a project ---------- */
+	spanOf() {
+		const n = new Date(), s = this.pv.span;
+		if (s === 'all') return [0, Infinity];
+		const m = n.getMonth() - (s === 'last' ? 1 : 0);
+		return [new Date(n.getFullYear(), m, 1).getTime(), new Date(n.getFullYear(), m + 1, 1).getTime()];
+	}
+	projectData() {
+		const g = this.pv.j, [a, b] = this.spanOf();
+		const list = this.tot.list.filter((x) => this.projOf(x) === g && x.day >= a && x.day < b);
+		const skip = (k) => k === 'R' + g;
+		const tree = rsTimeTree(list.map((x) => { const keep = x.ups.map((k, i) => [k, x.uns[i]]).filter(([k]) => !skip(k)); return { k: x.k, name: x.name, ms: x.ms, up: keep.map((y) => y[0]), upNames: keep.map((y) => y[1]) }; }));
+		const days = list.map((x) => x.day);
+		return { tree, total: list.reduce((n, x) => n + x.ms, 0), from: Math.min(...days), to: Math.max(...days), n: list.length };
+	}
+	dates(d, year) {
+		if (!d.n) return '';
+		const f = (ms, y) => { const t = new Date(ms); return t.getDate() + ' ' + RS_MON[t.getMonth()] + (y ? ' ' + t.getFullYear() : ''); };
+		const two = new Date(d.from).getFullYear() !== new Date(d.to).getFullYear();
+		return d.from === d.to ? f(d.from, year) : f(d.from, two) + ' to ' + f(d.to, year || two);
+	}
+	projectHTML() {
+		const v = this.pv, d = this.projectData(), run = this.clock && v.k && this.running(v.k);
+		const tab = (id, label) => '<button type="button" data-t="span" data-s="' + id + '"' + (v.span === id ? ' class="is-on"' : '') + '>' + label + '</button>';
+		const rows = [];
+		const walk = (l, dep) => { for (const n of l) { rows.push('<div class="rs-tp-row' + (dep ? ' is-sub' : '') + '" style="padding-left:' + dep * 20 + 'px"><span class="rs-tp-n">' + rsEsc(n.k === v.k ? 'This page' : this.nameOf(n.k, n.name)) + '</span><span class="rs-tp-t">' + rsDur(n.ms) + '</span></div>'); walk(n.kids, dep + 1); } };
+		walk(d.tree, 0);
+		return '<div class="rs-tp-head"><h2>' + rsEsc(this.projName(v.j)) + '</h2><div class="rs-tp-tabs">' + tab('month', 'This Month') + tab('last', 'Last Month') + tab('all', 'All Time') + '</div>'
+			+ '<div class="rs-tp-sum"><b>' + rsDur(d.total) + '</b><span>' + this.dates(d) + '</span></div></div>'
+			+ '<div class="rs-tp-sec rs-tp-list">' + (rows.join('') || '<div class="rs-tp-mut">' + (v.span === 'month' ? 'No time this month.' : v.span === 'last' ? 'No time last month.' : 'No time yet.') + '</div>') + '</div>'
+			+ '<div class="rs-tp-foot"><span class="rs-tp-r"><button type="button" class="rs-tp-btn" data-t="copy"' + (d.n ? '' : ' disabled') + '><span class="ti ti-copy"></span>Copy as Table</button>'
+			+ (v.k ? '<button type="button" class="rs-tp-btn" data-t="clock"><span class="ti ' + (run ? 'ti-player-pause' : 'ti-player-play') + '"></span>' + (run ? 'Pause Clock' : 'Start Clock') + '</button>' : '')
+			+ '</span><button type="button" class="rs-tp-link" data-t="log">Open Time Log<span class="ti ti-arrow-up-right"></span></button></div>';
+	}
+	/* rich text for a document or an e-mail, tabs for a spreadsheet */
+	async copy() {
+		const d = this.projectData(), title = this.projName(this.pv.j) + ', ' + this.dates(d, true);
+		const rows = d.tree.map((n) => [n.k === this.pv.k ? 'This page' : this.nameOf(n.k, n.name), rsDur(n.ms), rsDurHours(n.ms)]).concat([['Total', rsDur(d.total), rsDurHours(d.total)]]);
+		const text = [title, '', ['Task', 'Time', 'Hours'].join('\t')].concat(rows.map((r) => r.join('\t'))).join('\n');
+		const cell = (t, r) => '<' + t + '>' + r.map(rsEsc).join('</' + t + '><' + t + '>') + '</' + t + '>';
+		const html = '<p><b>' + rsEsc(title) + '</b></p><table><thead><tr>' + cell('th', ['Task', 'Time', 'Hours']) + '</tr></thead><tbody>' + rows.map((r) => '<tr>' + cell('td', r) + '</tr>').join('') + '</tbody></table>';
+		try {
+			try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([text], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]); }
+			catch (e) { await navigator.clipboard.writeText(text); }
+			this.p.toast('Copied ' + rsDur(d.total) + ' as a table.');
+		} catch (e) { this.p.toast('Could not reach the clipboard.'); }
+	}
+	act(t, b) {
+		const v = this.pv;
+		if (!v) return;
+		const x = b && b.getAttribute('data-g') ? this.rows.get(b.getAttribute('data-g')) : null;
+		if (t === 'clock') { this.toggle(v.k, v.pg); return; }
+		if (t === 'log') { this.openLog(); return; }
+		if (t === 'copy') { this.copy(); return; }
+		if (t === 'this' || t === 'every') { v.every = t === 'every'; this.render(); return; }
+		if (t === 'span') { v.span = b.getAttribute('data-s'); this.render(); return; }
+		if (t === 'edit' && x) { this.beginEdit(x); const n = this.el.querySelector('[data-f="from"],[data-f="len"]'); if (n && !rsTouchUI()) { n.focus(); n.select(); } return; }
+		if (t === 'del' && x) { v.edit = null; this.remove(x); return; }
+		if (t === 'cancel') { v.edit = null; this.render(); return; }
+		if (t === 'day') { const d = new Date(v.edit.day); this.p.openMiniCal(b, { year: d.getFullYear(), month: d.getMonth(), day: d.getDate() }, (y, m, dd) => { if (!this.pv || !this.pv.edit) return; this.pv.edit.day = new Date(y, m, dd).getTime(); this.render(); }); return; }
+		if (t === 'save' && v.edit) {
+			const n = this.editTimes(), s = this.rows.get(v.edit.g);
+			if (!n || !s) { v.edit.bad = true; this.render(); return; }
+			Object.assign(s, n, { note: v.edit.note.trim() });
+			v.edit = null;
+			this.change(s);
+			return;
+		}
+		if (t === 'add') {
+			const r = this.parseAdd();
+			if (!r) return;
+			const p = this.parents(v.k, v.pg) || { up: [], un: [] }, last = this.tot.list.filter((y) => y.k === v.k).pop();
+			const l = last ? null : this.projectsFor(v.k, v.pg);
+			v.text = '';
+			this.add(Object.assign({ k: v.k, pg: v.pg, name: this.nameOf(v.k), j: last ? this.projOf(last) : l.length === 1 ? l[0] : null, nj: last ? last.nj : false, up: p.up, un: p.un }, r));
+			this.changed();
+			return;
+		}
+		if (t === 'proj') {
+			const x0 = this.tot.list.filter((y) => y.k === v.k).pop(), cur = x0 ? this.projOf(x0) : null;
+			const items = Object.keys(this.projects).map((g) => ({ v: g, label: this.projName(g), icon: this.projects[g] === 'c' ? 'ti-folder' : 'ti-file-text' })).sort((a, c) => a.label.localeCompare(c.label));
+			if (!items.length) { this.p.toast('No projects yet. Open a page or collection and run Supertask: Track as Project.'); return; }
+			if (!x0) { this.p.toast('Start the clock or add time first.'); return; }
+			items.push({ v: '-', label: 'No Project', icon: 'ti-x' });
+			this.p.pcMenu(b, items, cur || '-', (g) => this.setProject(v.k, g === '-' ? null : g), { alignTo: b, width: 260 });
+		}
+	}
+	async openLog() {
+		this.close();
+		try {
+			const p = this.p.ui.getActivePanel();
+			p.navigateTo({ type: 'overview', rootId: this.logGuid, subId: null, workspaceGuid: this.p.rsWorkspace() });
+		} catch (e) { this.p.toast('Could not open Time Log.'); }
+	}
+
+	/* ---------- a clock left running ---------- */
+	active() {
+		if (this.clock && Date.now() - this.last > 5 * RS_MIN) this.maybeAsk();
+		if (this.ask) return; /* the box quotes the last time before he came back */
+		this.last = Date.now();
+		if (this.clock && this.last - (this.savedAt || 0) > 30000) { this.savedAt = this.last; try { localStorage.setItem(this.activeKey(), String(this.last)); } catch (e) {} }
+	}
+	maybeAsk() {
+		const c = this.clock, h = this.p.timeAsk;
+		if (!c || !h || this.ask || !this.ready || Date.now() - Math.max(c.s, c.a || 0) < h * 60 * RS_MIN) return;
+		const idle = Date.now() - this.last > 5 * RS_MIN && this.last > c.s;
+		const end = idle ? this.last : 0;
+		const box = this.ask = document.createElement('div');
+		box.className = 'rs-tp rs-tp-ask' + (rsTouchUI() ? ' is-sheet' : '');
+		box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-label', 'Clock still running');
+		box.innerHTML = '<div class="rs-tp-head"><h2>Still working on ' + rsEsc(this.nameOf(c.k, c.n)) + '?</h2><p>The clock has run for ' + rsDur(Date.now() - c.s) + '.' + (end ? ' You last touched Thymer at ' + rsHM(end) + '.' : '') + '</p></div>'
+			+ '<div class="rs-tp-foot is-left"><button type="button" class="rs-tp-btn is-main" data-a="stop">' + (end ? 'Stop at ' + rsHM(end) : 'Stop Now') + '</button><button type="button" class="rs-tp-btn" data-a="keep">Keep Running</button><button type="button" class="rs-tp-btn" data-a="set">Set the Time</button></div>';
+		document.body.appendChild(box);
+		for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) box.addEventListener(t, (e) => { e.stopPropagation(); e.preventDefault(); });
+		box.addEventListener('click', (e) => {
+			e.stopPropagation();
+			const b = e.target.closest('[data-a]');
+			if (!b) return;
+			const a = b.getAttribute('data-a');
+			this.closeAsk(); this.last = Date.now();
+			if (!this.clock) return;
+			if (a === 'keep') { this.clock.a = Date.now(); this.put(RS_CLOCK_KEY); return; }
+			const saved = this.pause(end || Date.now());
+			if (a === 'set' && saved) { const w = window.innerWidth / 2 - 180; this.open(saved.k, saved.pg, { left: w, right: w, top: 120, bottom: 120 }); if (this.pv.j) this.pv.j = null; this.beginEdit(saved); }
+		});
+	}
+	closeAsk() { if (this.ask) { this.ask.remove(); this.ask = null; } }
+
+	/* ---------- for other plugins (Timer) ---------- */
+	contract() {
+		const key = (t) => (t.kind === 'record' ? 'R' + t.guid : 'L' + t.lineGuid);
+		return {
+			v: 1, owner: 'supertask', event: 'rs-time-changed',
+			on: () => !!(this.on && this.ready),
+			shortcut: KEY_CLOCK,
+			/* {ms, text, running}, or null for a row without time */
+			total: (t) => { if (!this.on || !this.ready || !this.tot) return null; const k = key(t), run = this.running(k); return run || this.shown(k) ? { ms: this.total(k), text: rsDur(this.total(k)), running: run } : null; },
+			toggle: (t) => this.toggle(key(t), t.pageGuid || t.guid || null),
+			open: (t, rect) => this.open(key(t), t.pageGuid || t.guid || null, rect),
+		};
+	}
+}
+
 class Plugin extends AppPlugin {
 	onLoad() {
 		/* the dev loop's proof that a hot push reached the running instance (playbook 2b, rule 3) */
@@ -1875,6 +3183,12 @@ class Plugin extends AppPlugin {
 		 * every heading and a bar on every sub-checklist are different appetites */
 		this.progressTodos = false;
 		this.indentGroups = true;
+		/* time spent (RsTime): off until he turns it on in Settings */
+		this.timeOn = false;
+		this.timeStopDone = true;
+		this.timeAsk = 4;
+		this.timeLog = null;
+		this.time = new RsTime(this);
 		/* WHICH DATE A PAGE MOVES (his 2026-10-10 ask): one property NAME for
 		 * every collection, plus exceptions per collection ({guid: {f, l}},
 		 * field id and its label) for one that calls its date something else,
@@ -1919,6 +3233,7 @@ class Plugin extends AppPlugin {
 		/* savePrefs waits for this: nothing is written before the workspace's
 		 * own settings are in */
 		this.prefsLoad = this.loadPrefsFromConfig();
+		this.prefsLoad.then(() => this.timeSync());
 		this.loadRuleStore();
 		this.sweepPending = new Set();
 		this.sweepArrival = new Map();
@@ -2017,6 +3332,8 @@ class Plugin extends AppPlugin {
 			this.pcInk = null; /* a WeakMap of per-listview measurements */
 			this.pcRetry = 0; /* a theme swap earns the deferred pass a fresh budget */
 			if (!this.dead) { try { this.refreshPageChecks(); } catch (e) {} }
+			this.time.ink = null;
+			if (!this.dead) { try { this.time.refresh(); } catch (e) {} }
 		};
 		try { document.addEventListener('themecsschange', this.themeHandler); } catch (e) {}
 		try {
@@ -2225,6 +3542,8 @@ class Plugin extends AppPlugin {
 		try { window.__rsCmds = []; } catch (e) {}
 		try { if (window.__rsDateBox && window.__rsDateBox.owner === 'supertask') delete window.__rsDateBox; } catch (e) {}
 		try { if (window.__rsRecur && window.__rsRecur.owner === 'supertask') delete window.__rsRecur; } catch (e) {}
+		try { this.time.stop(); } catch (e) {}
+		try { if (window.__rsTime && window.__rsTime.owner === 'supertask') delete window.__rsTime; } catch (e) {}
 		this.closeSettings();
 		this.closePicker();
 		try { if (this.recurHandler) this.events.off(this.recurHandler); } catch (e) {}
@@ -2334,6 +3653,7 @@ class Plugin extends AppPlugin {
 		if (tagMod && e.shiftKey && code === 'KeyS') return { kind: 'pick' };
 
 		if (!statusMod) return null;
+		if (this.timeOn && !e.shiftKey && code === 'KeyT') return { kind: 'clock' };
 		if (!e.shiftKey && /^Digit[0-9]$/.test(code)) {
 			const d = +code.slice(5);
 			const key = this.statusChords()[(d === 0 ? 10 : d) - 1];
@@ -2355,6 +3675,7 @@ class Plugin extends AppPlugin {
 	async run(act) {
 		/* ⌘⇧S toggles: open when closed, cancel (with the caret put back) when open */
 		if (act.kind === 'pick') return this.pop ? (this.cancelPicker && this.cancelPicker()) : this.openPicker();
+		if (act.kind === 'clock') { if (!this.lastClock || Date.now() - this.lastClock > 300) { this.lastClock = Date.now(); this.time.key(); } return; }
 		if (this.busy) return;
 		this.busy = true;
 		try {
@@ -2400,6 +3721,36 @@ class Plugin extends AppPlugin {
 		this.toast(next === 'none' ? 'Status cleared' : act.label);
 	}
 
+	/* Follows the switch: on starts the clock's machinery and publishes it for
+	 * Timer (window.__rsTime), off takes both away. The log is never touched. */
+	timeSync() {
+		if (this.dead || !this.time) return;
+		if (this.timeOn) {
+			this.time.start();
+			window.__rsTime = this.time.contract();
+			if (!this.timeCmds) this.timeCmds = [
+				this.rsCmd({ label: 'Supertask: Start or Pause Clock', icon: 'ti-stopwatch', onSelected: () => this.time.key() }),
+				this.rsCmd({ label: 'Supertask: Track as Project', icon: 'ti-stopwatch', onSelected: () => this.time.track() }),
+			];
+		} else {
+			this.time.stop();
+			try { if (window.__rsTime && window.__rsTime.owner === 'supertask') delete window.__rsTime; } catch (e) {}
+			for (const c of this.timeCmds || []) { try { c.remove(); } catch (e) {} }
+			this.timeCmds = null;
+		}
+	}
+
+	/* a page with the clock on it changed: done by the Checkboxes rule, or by
+	 * its repeat's Done When */
+	async timePageDone(guid) {
+		let st = this.pcState(guid);
+		if (!st) { await tsbSleep(250); st = this.pcState(guid); }
+		const rule = this.pageRules && this.pageRules[guid];
+		let done = !!st && (st.state === 'done' || st.state === 'canceled');
+		if (!done && rule && rule.sp && rule.dv) { try { done = this.pagePropValues(this.data.getRecord(guid).prop(rule.sp)).indexOf(rule.dv) >= 0; } catch (e) {} }
+		if (done) this.time.onDone('R' + guid);
+	}
+
 	// ---- preferences: timeblock slots + sweep switch ------------------------
 
 	/* An ordered list of {tag, title}; POSITION = the ⌘digit (max 9). The
@@ -2443,6 +3794,10 @@ class Plugin extends AppPlugin {
 		if (typeof p.progress === 'boolean') this.progressGlobal = p.progress;
 		if (typeof p.progressTodos === 'boolean') this.progressTodos = p.progressTodos;
 		if (typeof p.indentGroups === 'boolean') this.indentGroups = p.indentGroups;
+		if (typeof p.timeOn === 'boolean') this.timeOn = p.timeOn;
+		if (typeof p.timeStopDone === 'boolean') this.timeStopDone = p.timeStopDone;
+		if (typeof p.timeAsk === 'number') this.timeAsk = p.timeAsk;
+		if (typeof p.timeLog === 'string') this.timeLog = p.timeLog;
 		if (typeof p.dueName === 'string' && p.dueName.trim()) this.dueName = p.dueName.trim();
 		if (p.dueByColl && typeof p.dueByColl === 'object') this.dueByColl = p.dueByColl;
 		if (p.pageCheckCfg && typeof p.pageCheckCfg === 'object') this.pageCheckCfg = p.pageCheckCfg;
@@ -2529,7 +3884,7 @@ class Plugin extends AppPlugin {
 	 * reloads the plugin, so this is always the LAST thing an interaction does. */
 	async savePrefs() {
 		try { await this.prefsLoad; } catch (e) {}
-		const p = { ws: this.rsWorkspace(), rev: Date.now(), slots: this.tbSlots, globalBins: (this.globalBins || []).slice(), progress: !!this.progressGlobal, progressTodos: !!this.progressTodos, indentGroups: this.indentGroups !== false, dueName: this.dueName || DUE_DATE_FIELD, dueByColl: this.dueByColl || {}, statusOrder: this.statusOrder || rsStatusOrder(STATUS_SHORTCUTS), pageCheckGlobalOn: !!this.pageCheckGlobalOn, pageCheckGlobal: this.pageCheckGlobal || null, pageCheckCfg: this.pageCheckCfg || {}, pageRules: this.pageRules || {}, pageDefaults: this.pageDefaults || {}, rulesInStore: !!this.rulesInStore };
+		const p = { ws: this.rsWorkspace(), rev: Date.now(), slots: this.tbSlots, globalBins: (this.globalBins || []).slice(), progress: !!this.progressGlobal, progressTodos: !!this.progressTodos, indentGroups: this.indentGroups !== false, timeOn: !!this.timeOn, timeStopDone: this.timeStopDone !== false, timeAsk: this.timeAsk, timeLog: this.timeLog || null, dueName: this.dueName || DUE_DATE_FIELD, dueByColl: this.dueByColl || {}, statusOrder: this.statusOrder || rsStatusOrder(STATUS_SHORTCUTS), pageCheckGlobalOn: !!this.pageCheckGlobalOn, pageCheckGlobal: this.pageCheckGlobal || null, pageCheckCfg: this.pageCheckCfg || {}, pageRules: this.pageRules || {}, pageDefaults: this.pageDefaults || {}, rulesInStore: !!this.rulesInStore };
 		this.prefsRev = p.rev;
 		try { if (this.prefsKey) localStorage.setItem(this.prefsKey, JSON.stringify(p)); } catch (e) {}
 		try {
@@ -3108,11 +4463,30 @@ class Plugin extends AppPlugin {
 			+ note('A section’s ⋯ menu, or Supertask: Progress Bar on the caret’s line, always overrides these.')
 			+ '</div>');
 
+		const timePane = () => {
+			const row = (title, sub, right) => '<div class="rs-set-row"><div class="rs-set-row-text"><div class="rs-set-row-title">' + title + '</div><div class="rs-set-row-sub">' + sub + '</div></div>' + right + '</div>';
+			const ask = RS_ASK_HOURS.find((x) => x[0] === this.timeAsk) || RS_ASK_HOURS[3];
+			return pane('Time', 'See how long tasks and projects take. Sub-tasks add up to their parent.',
+				'<div class="rs-set-group"><div class="rs-set-box">'
+				+ swRow('rs-tm-on', !!this.timeOn, 'Track Time', 'A clock for any task or page, and a chip that shows the total.') + '</div>'
+				+ (this.timeOn ? '' : note(this.timeMaking ? 'Adding the Time Log collection.' : 'Turning this on adds a collection named Time Log, where every session is saved. Turning it off later hides the chips and keeps the log.')) + '</div>'
+				+ (!this.timeOn ? '' : '<div class="rs-set-group">' + cap('The Clock') + '<div class="rs-set-box">'
+					+ row('Start and Pause', 'On the line, page or Timer row you are on.', kbd(KEY_CLOCK))
+					+ swRow('rs-tm-done', this.timeStopDone !== false, 'Stop When Done', 'Marking a task done stops its clock.')
+					+ row('Ask If It Is Still Running', 'For the day you forget to stop it.', '<button type="button" class="rs-set-pick rs-tm-ask"><span class="rs-set-pick-label">' + ask[1] + '</span><span class="ti ti-chevron-down"></span></button>')
+					+ '</div></div><div class="rs-set-group">' + cap('Projects') + '<div class="rs-set-box">'
+					+ row('Track as Project', 'Open a page or a collection and run Supertask: Track as Project from the command palette. Run it again to stop.', '')
+					+ '</div></div><div class="rs-set-group">' + cap('Where It Is Saved') + '<div class="rs-set-box">'
+					+ row('Time Log', 'One row per session: task, project, start, end and note.', '<button type="button" class="rs-set-btn rs-tm-log">Open' + ico('ti-arrow-up-right') + '</button>')
+					+ '</div></div>'));
+		};
+
 		const NAV = [
 			['status', 'ti-checkbox', 'Tasks', 'Tasks'],
 			['pages', 'ti-file-text', 'Pages', 'Pages'],
 			['timeblocks', 'ti-hash', 'Timeblocks', 'Timeblocks'],
 			['progress', 'ti-percentage', 'Progress Bar', 'Progress'],
+			['time', 'ti-stopwatch', 'Time', 'Time'],
 		];
 		const render = () => {
 			const section = this.settingsSection || 'status';
@@ -3121,13 +4495,14 @@ class Plugin extends AppPlugin {
 			resetScroll = false;
 			const body = section === 'timeblocks' ? timeblocksPane()
 				: section === 'progress' ? progressPane()
+				: section === 'time' ? timePane()
 				: section === 'pages' ? pane('Pages', 'What Supertask does with pages, as opposed to lines: the date it moves, and a checkbox on page rows.', datesPane() + pagesPane())
 				: statusPane();
 			const live = dirty || this.pcChanged;
 			panel.innerHTML = '<div class="rs-set-head"><div class="rs-set-head-icon">' + ico('ti-square-check') + '</div>'
 				+ '<div class="rs-set-head-text"><h1>Supertask'
 				+ (this.pluginVersion ? '<span class="rs-set-ver">v' + esc(this.pluginVersion) + '</span>' : '') + '</h1>'
-				+ '<p>Status and timeblock shortcuts, groups under headings, progress bars and checkboxes on page rows.</p></div>'
+				+ '<p>Status and timeblock shortcuts, groups under headings, progress bars, checkboxes on page rows and time spent.</p></div>'
 				+ '<button type="button" class="rs-set-ib rs-set-close rs-p-close ti ti-x" aria-label="Close"></button></div>'
 				+ '<div class="rs-set-body"><nav class="rs-set-nav" aria-label="Settings sections">'
 				+ NAV.map(([id, icon, label, short]) => '<button type="button" data-nav="' + id + '"'
@@ -3213,6 +4588,21 @@ class Plugin extends AppPlugin {
 				this.refreshProgressStyle();
 				dirty = true;
 			}
+			if (cl && cl.contains('rs-tm-done')) { this.timeStopDone = !!e.target.checked; dirty = true; }
+			if (cl && cl.contains('rs-tm-on')) {
+				if (!e.target.checked) { this.timeOn = false; this.timeSync(); dirty = true; render(); return; }
+				if (this.timeMaking) return;
+				this.timeMaking = true;
+				render();
+				this.time.makeLog().catch(() => null).then((c) => {
+					this.timeMaking = false;
+					if (c) { this.timeOn = true; this.timeLog = this.time.logGuid; this.timeSync(); }
+					else this.toast('Could not add the Time Log collection. Try again.');
+					/* Settings may have been closed while it was made */
+					if (this.settingsEls) { if (c) dirty = true; render(); } else if (c) this.savePrefs();
+				});
+				return;
+			}
 			if (cl && cl.contains('rs-pcg-on')) {
 				this.pageCheckGlobalOn = !!e.target.checked;
 				if (this.pageCheckGlobalOn && !this.pageCheckGlobal) this.pcCfgFor('*');
@@ -3246,6 +4636,11 @@ class Plugin extends AppPlugin {
 			/* the page-checkbox rows, before the generic button handling below:
 			 * each one carries the collection guid on the button itself, and the
 			 * pickers anchor on the very button that was clicked */
+			if (t && t.classList.contains('rs-tm-ask')) {
+				this.pcMenu(t, RS_ASK_HOURS.map(([v, l]) => ({ v: String(v), label: l, icon: 'ti-clock' })), String(this.timeAsk), (v) => { this.timeAsk = +v; dirty = true; render(); }, { search: false, alignTo: t, width: 220 });
+				return;
+			}
+			if (t && t.classList.contains('rs-tm-log')) { this.time.openLog(); this.closeSettings(); return; }
 			if (t && t.classList.contains('rs-pc-add')) { this.pcOpenCollPicker(t); return; }
 			/* Dates: the global name, then the per-collection exceptions */
 			if (t && t.classList.contains('rs-due-name')) {
@@ -4605,8 +6000,10 @@ class Plugin extends AppPlugin {
 		/* any record change can flip a checkbox somewhere on screen — the
 		 * cycle is debounced, so this is cheap */
 		this.scheduleRepeatRefresh();
+		if (this.time.onRecord(ev)) return;
 		if (this.onRuleStoreEvent(ev)) return;
 		const guid = ev && ev.recordGuid;
+		if (guid && this.time.running('R' + guid) && ev.source && ev.source.isLocal) this.timePageDone(guid);
 		const rule = guid && this.pageRules && this.pageRules[guid];
 		if (!rule) return;
 		/* TRASHING a page retires its rule (his 2026-08-10 ask: the plugin
@@ -4724,6 +6121,8 @@ class Plugin extends AppPlugin {
 				await this.saveRules([rsStoreKey(guid), rsStoreKey(dst.guid)]);
 				return;
 			}
+			if (this.timeStopDone !== false) this.time.onDone('R' + guid);
+			this.time.onNext('R' + guid);
 			dprop.set(dt.value());
 			await this.setPagePropValue(sprop, sdef.type, rvVal);
 			if (this.lastAdvance) this.lastAdvance.set(guid, { to: next, at: Date.now() });
@@ -5030,6 +6429,7 @@ class Plugin extends AppPlugin {
 				this.dropDatelessLineRule(ev).catch(() => {});
 			}
 		} catch (e) {}
+		if ((ev.status === 'done' || ev.status === 'canceled') && ev.source && ev.source.isLocal) this.time.onDone('L' + ev.lineItemGuid);
 		if (ev.status !== 'done') return;
 		const guid = ev.lineItemGuid;
 		if (!guid || this.recurBusy.has(guid)) return;
@@ -5173,6 +6573,7 @@ class Plugin extends AppPlugin {
 			 * the segment write. The old order (segments, then status) left the
 			 * desktop state without props.rs_recur, which killed the glyph on
 			 * the ticked line and made the Tasks view lose the due date. */
+			this.time.onNext('L' + guid);
 			await li.setTaskStatus('none');
 			/* the cross-device token rides the line; segments stay LAST (doctrine) */
 			try { await li.setMetaProperty('rs_adv', JSON.stringify({ t: next, d: today })); } catch (e2) {}
@@ -5199,6 +6600,7 @@ class Plugin extends AppPlugin {
 			this.refreshBinStyle();
 			this.refreshProgressStyle();
 			try { this.refreshPageChecks(); } catch (e) {}
+			try { this.time.refresh(); } catch (e) {}
 			this.arrivalScan();
 			this.drainDeferredArrivals();
 			try { this.roofIndentPass(); } catch (e) {}
@@ -10157,6 +11559,7 @@ class Plugin extends AppPlugin {
 				return KEY_STATUS(i + 1) + '&nbsp; ' + (key === 'tasks' ? 'Clear status (Todo)' : (b ? b.label : key));
 			}).join('<br>')
 				+ '<br><br>' + KEY_NUDGE + '&nbsp; move the date one day forward / back'
+				+ (this.timeOn ? '<br>' + KEY_CLOCK + '&nbsp; start or pause the clock' : '')
 				+ '<br>' + KEY_BOX + '&nbsp; date box — arrows walk the calendar, Enter sets, Clear removes',
 			dismissible: true,
 			autoDestroyTime: 15000,
