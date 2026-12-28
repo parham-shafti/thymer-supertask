@@ -981,7 +981,7 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 	--tp-edge: color-mix(in srgb, var(--color-text-100, #ededed) 14%, transparent);
 	--tp-acc: var(--color-primary-400, var(--color-primary-500, #65c8bb));
 	--tp-r: var(--radius-normal, 3px);
-	position: fixed; z-index: 99990; width: 360px; max-width: calc(100vw - 16px); box-sizing: border-box;
+	position: fixed; z-index: 99990; width: 460px; max-width: calc(100vw - 16px); box-sizing: border-box;
 	display: flex; flex-direction: column; overflow: hidden; outline: none;
 	background: var(--cmdpal-bg-color, #212126); color: color-mix(in srgb, var(--tp-fg) 86%, var(--cmdpal-bg-color, #212126));
 	border: 1px solid var(--tp-edge); border-radius: var(--tp-r);
@@ -999,6 +999,7 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 .is-proj .rs-tp-list { max-height: min(60vh, 560px); }
 .rs-tp h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--tp-fg); overflow-wrap: anywhere; }
 .rs-tp h2 .ti { color: var(--tp-mut); flex: none; }
+.rs-tp h2 .rs-tp-link { flex: none; margin-left: auto; font-size: 13px; font-weight: 400; }
 .rs-tp-head p { margin: 4px 0 0; color: var(--tp-mut); }
 .rs-tp-sum { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 4px; color: var(--tp-mut); }
 .rs-tp-tabs + .rs-tp-sum { margin-top: 8px; }
@@ -1019,7 +1020,7 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 .rs-tp-list .rs-tp-n, .rs-tp-list .rs-tp-mut { color: var(--tp-mut); }
 .is-proj .rs-tp-row:not(.is-sub):not(.is-sess) .rs-tp-n { color: inherit; }
 .rs-tp-hi { color: color-mix(in srgb, var(--tp-fg) 90%, transparent); }
-.rs-tp-note { display: block; line-height: 18px; font-size: 12px; }
+.rs-tp-note { display: block; line-height: 18px; font-size: 12px; white-space: pre-wrap; }
 .rs-tp-r { display: flex; align-items: center; gap: 8px; flex: none; }
 .rs-tp-t { white-space: nowrap; }
 .rs-tp-row.is-run .rs-tp-t { color: var(--tp-acc); }
@@ -1040,8 +1041,11 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 .rs-tp-read { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; color: var(--tp-mut); }
 .rs-tp-read:empty { display: none; }
 .rs-tp kbd { font: inherit; font-size: 12px; opacity: .75; white-space: nowrap; }
-.rs-tp-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 4px; }
-.rs-tp-grid.is-len { grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr); margin-top: 8px; column-gap: 8px; }
+.rs-tp-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+.rs-tp-grid.is-one { grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+.rs-tp textarea.rs-tp-in { height: 96px; padding: 6px 10px; resize: vertical; }
+.rs-tp.is-sheet .rs-tp-grid:not(.is-one) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.rs-tp.is-sheet textarea.rs-tp-in { height: 120px; }
 .rs-tp-grid label { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0; }
 .rs-tp-grid label > span { font-size: 12px; line-height: 16px; color: var(--tp-mut); }
 .rs-tp-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; flex: none; }
@@ -1962,6 +1966,7 @@ class RsTime {
 		this.clock = null;          /* {k, pg, n, j, nj, s, a, up, un} while it runs */
 		this.projects = {};         /* guid -> 'p' (page) | 'c' (collection) */
 		this.epoch = {};            /* key -> when a repeating task was last done */
+		this.off = {};              /* page guid -> 1: no chip, though its collection is a project */
 		this.journals = new Set();
 		this.colls = new Map();     /* guid -> name */
 		this.lit = new Map();       /* data-guid on screen -> {k, run} */
@@ -2067,10 +2072,10 @@ class RsTime {
 	}
 	take(key, v) {
 		if (key === RS_CLOCK_KEY) { this.clock = v.c || null; if (!this.clock) this.closeAsk(); }
-		else { this.projects = v.pj || {}; this.epoch = v.ep || {}; }
+		else { this.projects = v.pj || {}; this.epoch = v.ep || {}; this.off = v.off || {}; }
 	}
 	put(key) {
-		const v = key === RS_CLOCK_KEY ? { c: this.clock, at: Date.now() } : { pj: this.projects, ep: this.epoch, at: Date.now() };
+		const v = key === RS_CLOCK_KEY ? { c: this.clock, at: Date.now() } : { pj: this.projects, ep: this.epoch, off: this.off, at: Date.now() };
 		const raw = JSON.stringify(v);
 		this.q = this.q.then(() => this.p.writeRulePage(key, raw)).catch(() => this.p.toast('Could not save the clock. Check your connection.'));
 		return this.q;
@@ -2291,9 +2296,24 @@ class RsTime {
 		} catch (e) {}
 		return false;
 	}
-	/* The project a session counts in: the one on its row, else the page or
-	 * collection it was on when that is tracked. One each, so an hour is never
-	 * counted twice. */
+	/* A project and those it is inside, nearest first: the pages it is a sub-page
+	 * of and the collections they are in. A sub-project's time counts in each
+	 * (his ruling 2026-12-28), once per total. */
+	outers(g) {
+		const out = [g], seen = new Set([g]), add = (x) => { if (this.projects[x] && out.indexOf(x) < 0) out.push(x); };
+		let rec = null;
+		try { rec = this.projects[g] === 'c' ? null : this.data.getRecord(g); } catch (e) {}
+		for (let i = 0; rec && i < 10; i++) {
+			add(this.collOf(rec));
+			let nx = null;
+			try { nx = rec.prop('parent_page').linkedRecord(); } catch (e) {}
+			if (!nx || seen.has(nx.guid)) break;
+			seen.add(nx.guid); add(nx.guid); rec = nx;
+		}
+		return out;
+	}
+	/* The nearest project of a session, the one on its row: chosen there, else the
+	 * page or collection it was on when that is tracked. */
 	projOf(x) {
 		if (x.j) return x.j;
 		if (x.nj) return null;
@@ -2334,7 +2354,7 @@ class RsTime {
 	}
 	calc() {
 		const list = this.sessions();
-		const now = [], ever = [], proj = new Map();
+		const now = [], ever = [], proj = new Map(), inside = new Map();
 		for (const x of list) {
 			ever.push({ k: x.k, ms: x.ms, up: x.ups });
 			/* a repeating task counts from its last Done, itself and as a parent */
@@ -2344,7 +2364,9 @@ class RsTime {
 			if (fits(x.k)) now.push({ k: x.k, ms: x.ms, up });
 			else if (up.length) now.push({ k: '-', ms: x.ms, up });
 			const j = this.projOf(x);
-			if (j) proj.set(j, (proj.get(j) || 0) + x.ms);
+			if (j && !inside.has(j)) inside.set(j, this.outers(j));
+			x.in = j ? inside.get(j) : [];
+			for (const g of x.in) proj.set(g, (proj.get(g) || 0) + x.ms);
 		}
 		this.tot = { now: rsTimeTotals(now), ever: rsTimeTotals(ever), proj, list };
 		return this.tot;
@@ -2401,6 +2423,7 @@ class RsTime {
 		if (was && (was.nj || (was.j && this.projects[was.j]))) { c.j = was.j; c.nj = was.nj; }
 		else { const l = this.projectsFor(k, pg); if (l.length === 1) c.j = l[0]; else if (l.length > 1) ask = l; }
 		this.put(RS_CLOCK_KEY);
+		if (this.off[k.slice(1)]) { delete this.off[k.slice(1)]; this.put(RS_TIME_KEY); }
 		this.changed();
 		const undo = () => { if (this.clock === c) { this.clock = prev || null; if (saved) this.drop(saved); this.put(RS_CLOCK_KEY); this.changed(); } };
 		this.p.toast((saved ? 'Saved ' + rsDur(saved.ms) + ' on ' + saved.name + '. Now timing ' : 'Timing ') + c.n + '.', prev ? undo : null);
@@ -2526,18 +2549,45 @@ class RsTime {
 		const h = this.here();
 		if (!h || h.err) { this.p.toast((h && h.err) || 'Open the page or collection first.'); return; }
 		if (h.kind === 'c') this.colls.set(h.g, h.name);
-		if (this.projects[h.g]) { delete this.projects[h.g]; this.put(RS_TIME_KEY); this.changed(); this.p.toast(h.name + ' is no longer tracked as a project. Its sessions stay in Time Log.'); return; }
-		this.projects[h.g] = h.kind;
+		if (this.projects[h.g]) { this.untrack(h.g); return; }
+		this.projects[h.g] = h.kind; delete this.off[h.g];
 		this.put(RS_TIME_KEY);
 		this.changed();
 		this.p.toast('Tracking time on ' + h.name + ' as a project.');
-		/* sessions already there get the project on their row too */
-		const list = [...this.rows.values()].filter((x) => !x.j && !x.nj && this.projOf(x) === h.g);
+		/* sessions already there get the project on their row too, those of a project it is inside as well */
+		const out = this.outers(h.g), list = [...this.rows.values()].filter((x) => !x.nj && (x.j ? out.indexOf(x.j) > 0 && (x.pg === h.g || x.k === 'R' + h.g) : this.projOf(x) === h.g));
+		for (const x of list) { x.j = h.g; this.wrote.set(x.g, Date.now()); }
+		if (list.length) this.changed();
 		if (list.length) this.q = this.q.then(async () => {
 			await this.option(h.g);
-			for (const x of list) { const r = this.data.getRecord(x.g); if (!r) continue; x.j = h.g; this.wrote.set(x.g, Date.now()); this.prop(r, 'proj').setChoice([h.g]); await tsbSleep(30); }
+			for (const x of list) { const r = this.data.getRecord(x.g); if (!r) continue; this.wrote.set(x.g, Date.now()); this.prop(r, 'proj').setChoice([h.g]); await tsbSleep(30); }
 			this.later(list[0].g);
 		}).catch(() => {});
+	}
+	untrack(g) {
+		const kind = this.projects[g], set = (on) => { if (on) this.projects[g] = kind; else delete this.projects[g]; this.put(RS_TIME_KEY); this.changed(); };
+		const name = this.projName(g);
+		set(false);
+		this.p.toast(name + ' is no longer tracked as a project. Its sessions stay in Time Log.', () => set(true));
+	}
+	/* Remove Time: the sessions of a task or page go to the trash, with those
+	 * under it when `all`, and a page in a tracked collection loses its chip */
+	under(k, all) { return [...this.rows.values()].filter((x) => x.k === k || (all && x.ups && x.ups.indexOf(k) >= 0)); }
+	clear(k, all) {
+		const list = this.under(k, all), g = k.slice(1), c = this.clock, name = this.nameOf(k);
+		const mine = c && (c.k === k || (all && ((this.tot.list.find((x) => x.run) || {}).ups || []).indexOf(k) >= 0));
+		const hide = k[0] === 'R' && !this.off[g] && this.tracked(g) && (all || !this.under(k, true).some((x) => x.k !== k));
+		if (mine) { this.clock = null; this.put(RS_CLOCK_KEY); }
+		if (hide) { this.off[g] = 1; this.put(RS_TIME_KEY); }
+		for (const x of list) this.drop(x);
+		this.close();
+		this.changed();
+		this.p.toast(list.length ? (list.length === 1 ? '1 session' : list.length + ' sessions') + ' on ' + name + ' moved to the trash.' : 'Time removed from ' + name + '.', () => {
+			if (mine && !this.clock) { this.clock = c; this.put(RS_CLOCK_KEY); }
+			if (hide) { delete this.off[g]; this.put(RS_TIME_KEY); }
+			for (const x of list) this.add(x);
+			this.changed();
+		});
 	}
 
 	/* ---------- drawing ---------- */
@@ -2597,6 +2647,7 @@ class RsTime {
 	/* a page that is a project, or is in a collection that is one */
 	tracked(g) {
 		if (this.projects[g]) return true;
+		if (this.off[g]) return false;
 		try { return this.projects[this.collOf(this.data.getRecord(g))] === 'c'; } catch (e) { return false; }
 	}
 	/* a page shows a total when it is a project or a task itself; a page of notes
@@ -2604,6 +2655,7 @@ class RsTime {
 	shown(k) {
 		const g = k.slice(1);
 		if (!this.total(k)) return false;
+		if (k[0] === 'R' && this.off[g] && !this.projects[g]) return false;
 		if (k[0] !== 'R' || this.tracked(g) || this.tot.ever.own.has(k)) return true;
 		try { return !!this.p.pcState(g); } catch (e) { return false; }
 	}
@@ -2793,7 +2845,7 @@ class RsTime {
 		el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Time spent'); el.tabIndex = -1;
 		document.body.appendChild(el);
 		this.p.shieldKeys(el);
-		el.addEventListener('mousedown', (e) => { e.stopPropagation(); if (!e.target.closest('input')) e.preventDefault(); });
+		el.addEventListener('mousedown', (e) => { e.stopPropagation(); if (!e.target.closest('input,textarea')) e.preventDefault(); });
 		for (const t of ['pointerup', 'mouseup', 'dblclick']) el.addEventListener(t, (e) => e.stopPropagation());
 		el.addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('[data-t]'); if (b) this.act(b.getAttribute('data-t'), b); });
 		el.addEventListener('input', (e) => this.typed(e.target));
@@ -2807,7 +2859,7 @@ class RsTime {
 			if (rsM.el) return;
 			if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (this.pv.edit) { this.pv.edit = null; this.render(); } else this.close(true); return; }
 			if (!el.contains(e.target)) return;
-			if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.stopPropagation(); this.act(this.pv.edit ? 'save' : 'add'); }
+			if (e.key === 'Enter' && (e.target.tagName === 'INPUT' || (e.target.tagName === 'TEXTAREA' && (e.metaKey || e.ctrlKey)))) { e.preventDefault(); e.stopPropagation(); this.act(this.pv.edit ? 'save' : 'add'); }
 		};
 		window.addEventListener('keydown', this.keys, true);
 		this.render();
@@ -2862,7 +2914,7 @@ class RsTime {
 		const el = this.el, v = this.pv;
 		if (!el || !v) return;
 		this.calc();
-		const f = el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' ? document.activeElement : null;
+		const f = el.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) ? document.activeElement : null;
 		const keep = f && f.getAttribute('data-f') ? { f: f.getAttribute('data-f'), a: f.selectionStart, b: f.selectionEnd } : null;
 		const sc = el.querySelector('.rs-tp-list'), top = sc ? sc.scrollTop : 0;
 		el.innerHTML = v.j ? this.projectHTML() : this.taskHTML();
@@ -2890,7 +2942,8 @@ class RsTime {
 		const sub = kids.size;
 		const right = run ? 'Clock running' : every || !rep ? (sub ? sub + (sub === 1 ? ' sub-task' : ' sub-tasks') : own.length + (own.length === 1 ? ' session' : ' sessions')) : rsDur(this.tot.ever.all.get(k) || 0) + ' in total';
 		const x0 = own[0], j = run ? this.projOf(own.find((x) => x.run) || x0) : x0 ? this.projOf(x0) : (this.projectsFor(k, v.pg)[0] || null);
-		let h = '<div class="rs-tp-head"><h2>' + rsEsc(this.nameOf(k)) + (rep ? '<span class="ti ti-repeat"></span>' : '') + '</h2>'
+		const gone = !v.edit && (run || this.under(k, true).length || (k[0] === 'R' && this.tracked(k.slice(1))));
+		let h = '<div class="rs-tp-head"><h2>' + rsEsc(this.nameOf(k)) + (rep ? '<span class="ti ti-repeat"></span>' : '') + (gone ? '<button type="button" class="rs-tp-link" data-t="gone">Remove Time</button>' : '') + '</h2>'
 			+ (rep ? '<div class="rs-tp-tabs"><button type="button" data-t="this"' + (every ? '' : ' class="is-on"') + '>This Time</button><button type="button" data-t="every"' + (every ? ' class="is-on"' : '') + '>Every Time</button></div>' : '')
 			+ '<div class="rs-tp-sum"><b' + (run ? ' class="is-run" data-live="total" data-ms="' + total + '" data-at="' + Date.now() + '"' : '') + '>' + rsDur(total) + '</b><span>' + right + '</span></div>'
 			+ (v.edit ? '' : '<div class="rs-tp-row rs-tp-proj"><span class="rs-tp-mut">Project</span><button type="button" class="rs-tp-pick" data-t="proj">' + rsEsc(this.projName(j)) + '<span class="ti ti-chevron-down"></span></button></div>') + '</div>';
@@ -2900,7 +2953,7 @@ class RsTime {
 		/* the sub-tasks' sessions too, each under its own name */
 		const at = (x) => x.s || x.day, all = list.filter((x) => (x.k === k || x.ups.indexOf(k) >= 0) && (every || (x.o || x.s) > (this.epoch[k] || 0))).sort((a, b) => at(b) - at(a));
 		if (all.length) h += '<div class="rs-tp-sec rs-tp-list"><div class="rs-tp-cap">Sessions</div>' + all.map((x) => this.sessRow(x, x.k === k ? '' : this.nameOf(x.k, x.name))).join('') + '</div>';
-		h += '<div class="rs-tp-sec"><div class="rs-tp-addrow"><input type="text" class="rs-tp-in rs-tp-add" data-f="add" autocomplete="off" spellcheck="false" aria-label="Add time" placeholder="Add time: 1h 30m" value="' + rsEsc(v.text) + '">' + btn('new', 'Set Date', 'ti-calendar') + '</div><div class="rs-tp-read">' + this.readBack() + '</div></div>';
+		h += '<div class="rs-tp-sec"><div class="rs-tp-addrow"><input type="text" class="rs-tp-in rs-tp-add" data-f="add" autocomplete="off" spellcheck="false" aria-label="Add time" placeholder="' + (rsTouchUI() ? 'Add time: 1h 30m' : 'Add time: 1h 30m, 10:00 to 11:30') + '" value="' + rsEsc(v.text) + '">' + btn('new', 'Set Date', 'ti-calendar') + '</div><div class="rs-tp-read">' + this.readBack() + '</div></div>';
 		return h + '<div class="rs-tp-foot">' + btn('clock', (run ? 'Pause Clock' : 'Start Clock') + (rsTouchUI() ? '' : '<kbd>' + KEY_CLOCK + '</kbd>'), run ? 'ti-player-pause' : 'ti-player-play', 'is-main')
 			+ '<button type="button" class="rs-tp-link" data-t="log">Open Time Log<span class="ti ti-arrow-up-right"></span></button></div>';
 	}
@@ -2924,8 +2977,8 @@ class RsTime {
 		const day = d.getDate() + ' ' + RS_MON[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
 		const inp = (f, val, ph) => '<input type="text" class="rs-tp-in" data-f="' + f + '" autocomplete="off" spellcheck="false" placeholder="' + (ph || '') + '" value="' + rsEsc(val) + '">';
 		return '<div class="rs-tp-sec"><div class="rs-tp-cap">' + (ed.g ? 'Edit session' : 'Add session') + '</div>' + (ed.who ? '<div class="rs-tp-mut">' + rsEsc(ed.who) + '</div>' : '') + '<div class="rs-tp-grid">'
-			+ fld('Day', '<button type="button" class="rs-tp-in" data-t="day">' + day + '</button>') + fld('From', inp('from', ed.from, '10:00')) + fld('To', inp('to', ed.to, '11:30')) + '</div>'
-			+ '<div class="rs-tp-grid is-len">' + fld('Length', inp('len', ed.len, '1h 30m')) + fld('Note', inp('note', ed.note, 'What you did')) + '</div>'
+			+ fld('Day', '<button type="button" class="rs-tp-in" data-t="day">' + day + '</button>') + fld('From', inp('from', ed.from, '10:00')) + fld('To', inp('to', ed.to, '11:30')) + fld('Length', inp('len', ed.len, '1h 30m')) + '</div>'
+			+ '<div class="rs-tp-grid is-one">' + fld('Note', '<textarea class="rs-tp-in" data-f="note" rows="4" placeholder="What you did">' + rsEsc(ed.note) + '</textarea>') + '</div>'
 			+ (ed.bad ? '<div class="rs-tp-bad" role="alert">Type From and To, like 10:00 and 11:30, or only a length.</div>' : '') + '</div>'
 			+ '<div class="rs-tp-foot">' + (ed.g ? '<button type="button" class="rs-tp-link" data-t="del" data-g="' + ed.g + '"><span class="ti ti-trash"></span>Delete</button>' : '<span></span>') + '<span class="rs-tp-r"><button type="button" class="rs-tp-btn" data-t="cancel">Cancel</button><button type="button" class="rs-tp-btn is-main" data-t="save">' + (ed.g ? 'Save' : 'Add') + '</button></span></div>';
 	}
@@ -2973,9 +3026,13 @@ class RsTime {
 	}
 	projectData() {
 		const g = this.pv.j, [a, b] = this.spanOf();
-		const list = this.tot.list.filter((x) => this.projOf(x) === g && x.day >= a && x.day < b);
+		const list = this.tot.list.filter((x) => x.in.indexOf(g) >= 0 && x.day >= a && x.day < b);
 		const skip = (k) => k === 'R' + g;
-		const tree = rsTimeTree(list.map((x) => { const keep = x.ups.map((k, i) => [k, x.uns[i]]).filter(([k]) => !skip(k)); return { k: x.k, name: x.name, ms: x.ms, up: keep.map((y) => y[0]), upNames: keep.map((y) => y[1]) }; }));
+		const tree = rsTimeTree(list.map((x) => { const keep = x.ups.map((k, i) => [k, x.uns[i]]).filter(([k]) => !skip(k));
+			/* a sub-project the task only links to still gets its row */
+			const j = x.in[0], jk = 'R' + j;
+			if (j !== g && x.k !== jk && !keep.some((y) => y[0] === jk)) keep.push([jk, this.projName(j)]);
+			return { k: x.k, name: x.name, ms: x.ms, up: keep.map((y) => y[0]), upNames: keep.map((y) => y[1]) }; }));
 		const days = list.map((x) => x.day);
 		return { tree, list, total: list.reduce((n, x) => n + x.ms, 0), from: Math.min(...days), to: Math.max(...days), n: list.length };
 	}
@@ -2989,7 +3046,7 @@ class RsTime {
 		const v = this.pv, d = this.projectData(), run = this.clock && v.k && this.running(v.k);
 		const tab = (id, label) => '<button type="button" data-t="span" data-s="' + id + '"' + (v.span === id ? ' class="is-on"' : '') + '>' + label + '</button>';
 		const at = (x) => x.s || x.day;
-		const head = '<div class="rs-tp-head"><h2>' + rsEsc(this.projName(v.j)) + '</h2>';
+		const head = '<div class="rs-tp-head"><h2>' + rsEsc(this.projName(v.j)) + (v.edit ? '' : '<button type="button" class="rs-tp-link" data-t="untrack">Stop Tracking</button>') + '</h2>';
 		if (v.edit) return head + '</div>' + this.editHTML();
 		const rows = [];
 		const walk = (l, dep) => { for (const n of l) { rows.push('<div class="rs-tp-row' + (dep ? ' is-sub' : '') + '" style="padding-left:' + dep * 20 + 'px"><span class="rs-tp-n">' + rsEsc(n.k === v.k ? 'This page' : this.nameOf(n.k, n.name)) + '</span><span class="rs-tp-t">' + rsDur(n.ms) + '</span></div>');
@@ -3015,7 +3072,7 @@ class RsTime {
 		const list = d.list.slice().sort((a, b) => (a.s || a.day) - (b.s || b.day)), note = list.some((x) => x.note);
 		const cut = (r, n) => (note ? r.concat([n]) : r);
 		return { d, rows: [cut(['Date', 'From', 'To', 'Task', 'Time', 'Hours'], 'Note')].concat(
-			list.map((x) => cut([day(x.day), x.s ? rsHM(x.s) : '', x.s ? rsHM(x.e) : '', name.get(x.k) || x.name, rsDur(x.ms), rsDurHours(x.ms)], x.note)),
+			list.map((x) => cut([day(x.day), x.s ? rsHM(x.s) : '', x.s ? rsHM(x.e) : '', name.get(x.k) || x.name, rsDur(x.ms), rsDurHours(x.ms)], (x.note || '').replace(/\s*\n\s*/g, ' '))),
 			[cut(['Total', '', '', '', rsDur(d.total), rsDurHours(d.total)], '')]) };
 	}
 	/* One copy, right wherever it lands: Thymer's own format makes a real table
@@ -3052,6 +3109,16 @@ class RsTime {
 			return;
 		}
 		if (t === 'sess') { v.flat = !v.flat; this.render(); return; }
+		if (t === 'untrack') { const g = v.j; this.close(); this.untrack(g); return; }
+		if (t === 'gone') {
+			const k = v.k, own = this.under(k).length, all = this.under(k, true).length, n = (c) => (c === 1 ? '1 Session' : c + ' Sessions');
+			if (!all) { this.clear(k, true); return; }
+			const items = [];
+			if (own) items.push({ v: 'own', label: 'Remove ' + n(own) + (all > own ? ' on This ' + (k[0] === 'R' ? 'Page' : 'Task') : ''), icon: 'ti-trash' });
+			if (all > own) items.push({ v: 'all', label: 'Remove ' + n(all) + ', Sub-tasks Included', icon: 'ti-trash' });
+			rsMenu(b, items, null, (w) => this.clear(k, w === 'all'), { search: false, width: 320, alignTo: b, controlRef: () => b });
+			return;
+		}
 		if (t === 'del' && x) { v.edit = null; this.remove(x); return; }
 		if (t === 'cancel') { v.edit = null; this.render(); return; }
 		if (t === 'day') { const d = new Date(v.edit.day); this.p.openMiniCal(b, { year: d.getFullYear(), month: d.getMonth(), day: d.getDate() }, (y, m, dd) => { if (!this.pv || !this.pv.edit) return; this.pv.edit.day = new Date(y, m, dd).getTime(); this.render(); }); return; }
