@@ -988,7 +988,6 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 	box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.25);
 	font-size: 13px; line-height: 20px; font-variant-numeric: tabular-nums;
 }
-.rs-tp.is-proj { width: 600px; }
 .rs-tp * { box-sizing: border-box; }
 .rs-tp button { font: inherit; color: inherit; border: 0; background: transparent; padding: 0; margin: 0; cursor: pointer; }
 .rs-tp button:focus-visible { outline: 2px solid color-mix(in srgb, var(--tp-acc) 60%, transparent); outline-offset: 1px; }
@@ -996,7 +995,6 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 .rs-tp .ti { font-size: 14px; line-height: 1; }
 .rs-tp-head, .rs-tp-sec { padding: 12px 16px; border-bottom: 1px solid var(--tp-line); flex: none; }
 .rs-tp-list { flex: 0 1 auto; min-height: 60px; max-height: 260px; overflow-y: auto; }
-.is-proj .rs-tp-list { max-height: min(60vh, 560px); }
 .rs-tp h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--tp-fg); overflow-wrap: anywhere; }
 .rs-tp h2 .ti { color: var(--tp-mut); flex: none; }
 .rs-tp h2 .rs-tp-link { flex: none; margin-left: auto; font-size: 13px; font-weight: 400; }
@@ -1015,10 +1013,9 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 .rs-tp .rs-tp-tabs button:hover { color: var(--tp-fg); }
 .rs-tp .rs-tp-tabs button.is-on { color: var(--tp-acc); background: color-mix(in srgb, var(--tp-fg) 9%, transparent); }
 .rs-tp-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
-.rs-tp-row.is-sub, .rs-tp-mut { color: var(--tp-mut); }
+.rs-tp-mut { color: var(--tp-mut); }
 .rs-tp-n { min-width: 0; padding: 4px 0; overflow-wrap: anywhere; }
 .rs-tp-list .rs-tp-n, .rs-tp-list .rs-tp-mut { color: var(--tp-mut); }
-.is-proj .rs-tp-row:not(.is-sub):not(.is-sess) .rs-tp-n { color: inherit; }
 .rs-tp-hi { color: color-mix(in srgb, var(--tp-fg) 90%, transparent); }
 .rs-tp-note { display: block; line-height: 18px; font-size: 12px; white-space: pre-wrap; }
 .rs-tp-r { display: flex; align-items: center; gap: 8px; flex: none; }
@@ -1054,6 +1051,87 @@ button.rs-set-stat { padding: 5px 8px; margin-left: -8px; border: 1px solid var(
 .rs-tp .rs-tp-btn:hover { color: var(--tp-fg); filter: brightness(1.12); background: color-mix(in srgb, var(--tp-fg) 6%, transparent); }
 .rs-tp .rs-tp-btn.is-main { color: var(--cmdpal-selected-fg-color, #ededed); background: var(--cmdpal-selected-bg-color, #44837b); border-color: transparent; font-weight: 600; }
 .rs-tp .rs-tp-link { display: inline-flex; align-items: center; gap: 6px; color: var(--tp-mut); white-space: nowrap; }
+/* the report, and the session form opened from it: in the middle of the window */
+.rs-tp.is-center:not(.is-sheet) { left: 50%; top: max(32px, 10vh); transform: translateX(-50%); max-height: calc(100vh - max(32px, 10vh) - 48px); box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 0 0 100vmax rgba(0,0,0,.35); }
+.rs-tp.is-report:not(.is-sheet) { width: min(1120px, calc(100vw - 48px)); }
+.rs-rp-h { display: flex; align-items: center; gap: 8px; padding: 16px 24px; border-bottom: 1px solid var(--tp-line); flex: none; }
+.rs-tp .rs-rp-pick { display: inline-flex; align-items: center; gap: 8px; min-width: 0; margin-right: auto; text-align: left; font-size: 18px; font-weight: 600; line-height: 28px; color: var(--tp-fg); }
+.rs-rp-pick .ti { flex: none; color: var(--tp-mut); font-size: 18px; }
+.rs-rp-pick .ti-chevron-down { font-size: 16px; }
+.rs-tp .rs-rp-ib { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none; border-radius: var(--tp-r); color: var(--tp-mut); }
+.rs-tp .rs-rp-ib:hover { color: var(--tp-fg); background: color-mix(in srgb, var(--tp-fg) 8%, transparent); }
+.rs-tp .rs-rp-h .rs-tp-btn { min-width: 148px; }
+.rs-rp-s { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; padding: 20px 24px; border-bottom: 1px solid var(--tp-line); flex: none; }
+.rs-rp-f { display: grid; grid-template-columns: auto auto; gap: 12px 32px; flex: none; }
+.rs-rp-f span { display: block; font-size: 12px; line-height: 16px; color: var(--tp-mut); white-space: nowrap; }
+.rs-rp-f b { display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--tp-fg); white-space: nowrap; }
+.rs-rp-f .is-big b { font-size: 28px; line-height: 36px; }
+.rs-rp-c { position: relative; flex: 0 1 560px; min-width: 0; height: 96px; }
+.rs-rp-p { position: absolute; left: 40px; right: 0; top: 6px; bottom: 20px; display: flex; }
+.rs-rp-l { position: absolute; left: 0; right: 0; height: 1px; background: var(--tp-line); }
+.rs-rp-l b { position: absolute; right: 100%; margin-right: 8px; top: -8px; font-size: 11px; line-height: 16px; font-weight: inherit; color: var(--tp-mut); white-space: nowrap; }
+.rs-rp-b { position: relative; flex: 1 1 0; }
+.rs-rp-b i { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 60%; min-width: 3px; max-width: 24px; border-radius: 3px 3px 0 0; background: var(--tp-acc); }
+.rs-rp-b em { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 4px; font-size: 11px; line-height: 16px; font-style: normal; color: var(--tp-mut); white-space: nowrap; }
+.rs-rp-b[data-tip]:hover i { filter: brightness(1.2); }
+.rs-rp-b[data-tip]:hover::after { content: attr(data-tip); position: absolute; z-index: 1; bottom: calc(100% - 20px); left: 50%; transform: translateX(-50%); padding: 4px 8px; border: 1px solid var(--tp-edge); border-radius: var(--tp-r); background: var(--cmdpal-bg-color, #212126); color: var(--tp-fg); font-size: 12px; line-height: 16px; white-space: nowrap; pointer-events: none; }
+.rs-rp-b.is-end[data-tip]:hover::after { left: auto; right: 0; transform: none; }
+.rs-rp-t { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--tp-line); flex: none; }
+.rs-rp-t .rs-tp-tabs { margin: 0; }
+.rs-tp .rs-rp-t .rs-tp-tabs button { padding: 0 16px; }
+.is-report .rs-tp-list { flex: 1 1 auto; max-height: none; min-height: 120px; }
+.rs-rp-g { display: grid; column-gap: 20px; padding: 10px 24px; align-items: start; border-top: 1px solid var(--tp-line); }
+.is-days .rs-rp-g { grid-template-columns: 128px minmax(0, 3fr) minmax(0, 4fr) 132px; }
+.is-tasks .rs-rp-g { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) 72px 140px 80px; }
+.is-projects .rs-rp-g { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 100px 240px 80px; }
+.rs-rp-g.is-hd { position: sticky; top: 0; z-index: 1; padding: 8px 24px; border-top: 0; font-size: 12px; line-height: 16px; color: var(--tp-mut); background: var(--cmdpal-bg-color, #212126); box-shadow: 0 1px 0 var(--tp-line); }
+.rs-rp-g.is-hd + .rs-rp-g { border-top: 0; }
+.rs-rp-g:not(.is-hd):hover { background: color-mix(in srgb, var(--tp-fg) 4%, transparent); }
+.rs-rp-g[data-t] { cursor: pointer; }
+.rs-rp-g > * { min-width: 0; overflow-wrap: anywhere; }
+.rs-rp-g small { display: block; font-size: 12px; line-height: 18px; color: var(--tp-mut); }
+.rs-rp-g .is-r { display: flex; justify-content: flex-end; align-items: flex-start; gap: 8px; text-align: right; white-space: nowrap; color: var(--tp-fg); }
+.rs-rp-g .is-r.is-mut, .rs-rp-g .is-mut { color: var(--tp-mut); }
+.rs-rp-g .is-r.is-run { color: var(--tp-acc); }
+.rs-rp-g .rs-tp-acts { margin-top: -2px; }
+.rs-rp-g:hover .rs-tp-acts { opacity: 1; }
+.rs-rp-n { display: flex; gap: 8px; align-items: flex-start; color: var(--tp-fg); }
+.rs-rp-n .ti { flex: none; margin-top: 3px; color: var(--tp-mut); }
+.rs-rp-cb { flex: none; width: 14px; height: 14px; margin-top: 3px; border: 1.5px solid var(--tp-acc); border-radius: 2px; font-family: tabler-icons; font-size: 10px; line-height: 11px; text-align: center; color: var(--cmdpal-bg-color, #212126); }
+.rs-rp-cb.is-on { background: var(--tp-acc); }
+.rs-rp-n + small { padding-left: 22px; }
+.rs-tp .rs-rp-note { display: block; width: 100%; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rs-tp .rs-rp-note:hover { color: var(--tp-fg); }
+.rs-tp .rs-rp-note.is-day { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; }
+.rs-tp .rs-rp-note.is-day + .rs-rp-note { margin-top: 4px; }
+.rs-rp-bar { height: 6px; margin-top: 7px; border-radius: 3px; background: color-mix(in srgb, var(--tp-acc) 14%, transparent); }
+.rs-rp-bar i { display: block; height: 6px; min-width: 2px; border-radius: 3px; background: var(--tp-acc); }
+.rs-rp-none { padding: 24px; color: var(--tp-mut); }
+.rs-tp .rs-rp-none .rs-tp-link { margin-left: 8px; color: var(--tp-fg); }
+.is-report .rs-tp-foot { padding: 12px 24px; border-top: 1px solid var(--tp-line); }
+.is-report .rs-tp-foot .rs-tp-r:last-child { gap: 20px; }
+@media (max-width: 860px) { .rs-rp-s { flex-direction: column; align-items: stretch; gap: 20px; } .rs-rp-c { flex: none; } }
+.rs-tp.is-sheet.is-report { max-height: 92dvh; }
+.is-sheet .rs-rp-h { flex-wrap: wrap; padding: 12px 16px; }
+.is-sheet .rs-rp-pick { flex: 1 1 calc(100% - 60px); }
+.is-sheet .rs-rp-h .rs-rp-x { order: 1; }
+.is-sheet .rs-rp-h .rs-rp-ib:not(.rs-rp-x), .is-sheet .rs-rp-h .rs-tp-btn { order: 2; }
+.rs-tp.is-sheet .rs-rp-ib { width: 44px; height: 44px; }
+.is-sheet .rs-rp-s, .is-sheet .rs-rp-t { padding: 12px 16px; }
+.is-sheet .rs-rp-t, .is-sheet.is-report .rs-tp-foot, .is-sheet.is-report .rs-tp-foot .rs-tp-r { flex-wrap: wrap; }
+.is-sheet.is-report .rs-tp-foot .rs-tp-r { flex: 0 1 auto; }
+.is-sheet.is-report .rs-tp-foot { padding: 12px 16px; }
+.is-sheet .rs-rp-g { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 16px; }
+.is-sheet .rs-rp-g.is-hd, .is-sheet .rs-rp-share, .is-sheet .is-tasks .rs-rp-cnt { display: none; }
+.is-sheet .is-days .rs-rp-task, .is-sheet .rs-rp-what { grid-column: 1 / -1; }
+.is-sheet .rs-rp-g .is-r { grid-row: 1; grid-column: 2; }
+/* "What did you do?" when the clock stops */
+.rs-tp.rs-tp-did { left: auto; right: 16px; width: 460px; padding: 16px; }
+.rs-tp-did .rs-tp-sum { margin: 0 0 12px; }
+.rs-tp-did .rs-tp-sum b { font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
+.rs-tp-did .rs-tp-read { align-items: center; }
+.rs-tp-did .rs-tp-read .rs-tp-link { margin-left: 12px; color: var(--tp-fg); }
+@media (max-width: 520px) { .rs-tp.rs-tp-did { left: 12px; right: 12px; width: auto; } }
 .rs-tp-ask { left: 50%; top: 96px; transform: translateX(-50%); width: 480px; }
 .rs-tp.is-sheet { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: 100%; max-width: none; max-height: 82dvh; border-width: 1px 0 0; padding-bottom: env(safe-area-inset-bottom, 0); font-size: 15px; }
 .is-sheet .rs-tp-row { min-height: 44px; }
@@ -1318,6 +1396,57 @@ function rsTimeTree(list) {
 	for (const n of node.values()) (n.up && node.get(n.up) ? node.get(n.up).kids : roots).push(n);
 	const sort = (l) => { l.sort((a, b) => b.ms - a.ms); l.forEach((n) => sort(n.kids)); return l; };
 	return sort(roots);
+}
+const RS_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const RS_WDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const RS_MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/* The report's period: a week (from Monday), a month, a year or everything.
+ * rsSpan gives [from, to) for the one `at` is in, rsSpanStep a day in the next. */
+function rsSpan(unit, at) {
+	const d = new Date(at), y = d.getFullYear(), m = d.getMonth(), x = d.getDate() - (d.getDay() + 6) % 7;
+	if (unit === 'week') return [new Date(y, m, x).getTime(), new Date(y, m, x + 7).getTime()];
+	if (unit === 'month') return [new Date(y, m, 1).getTime(), new Date(y, m + 1, 1).getTime()];
+	if (unit === 'year') return [new Date(y, 0, 1).getTime(), new Date(y + 1, 0, 1).getTime()];
+	return [0, Infinity];
+}
+function rsSpanStep(unit, at, n) {
+	const d = new Date(at), y = d.getFullYear(), m = d.getMonth();
+	return (unit === 'week' ? new Date(y, m, d.getDate() + 7 * n) : unit === 'month' ? new Date(y, m + n, 1) : unit === 'year' ? new Date(y + n, 0, 1) : d).getTime();
+}
+function rsSpanLabel(unit, at) {
+	const [a, b] = rsSpan(unit, at), d = new Date(a);
+	if (unit === 'month') return RS_MONTH[d.getMonth()] + ' ' + d.getFullYear();
+	if (unit === 'year') return String(d.getFullYear());
+	if (unit !== 'week') return 'All Time';
+	const e = new Date(b); e.setDate(e.getDate() - 1);
+	return d.getDate() + (d.getMonth() !== e.getMonth() ? ' ' + RS_MON[d.getMonth()] : '') + ' to ' + e.getDate() + ' ' + RS_MON[e.getMonth()] + ' ' + e.getFullYear();
+}
+/* the time in a period as columns: days in a week or month, months in a year;
+ * everything goes by month, or by year when it is longer than two */
+function rsSpanBars(list, unit, at) {
+	let [a, b] = rsSpan(unit, at);
+	const out = [], ym = (ms) => { const d = new Date(ms); return d.getFullYear() * 12 + d.getMonth(); };
+	if (unit === 'week' || unit === 'month') {
+		for (const d = new Date(a); d.getTime() < b; d.setDate(d.getDate() + 1)) out.push({ at: d.getTime(), label: unit === 'week' ? RS_WDAY[d.getDay()] : [1, 7, 14, 21, 28].indexOf(d.getDate()) >= 0 ? String(d.getDate()) : '', tip: RS_WDAY[d.getDay()] + ' ' + d.getDate() + ' ' + RS_MON[d.getMonth()], ms: 0 });
+		for (const x of list) { const c = out.find((y) => y.at === x.day); if (c) c.ms += x.ms; }
+		return out;
+	}
+	if (!list.length) return out;
+	const days = list.map((x) => x.day);
+	const from = unit === 'year' ? ym(a) : ym(Math.min(...days)), to = unit === 'year' ? from + 11 : ym(Math.max(...days));
+	if (to - from >= 24) {
+		for (let y = Math.floor(from / 12); y <= Math.floor(to / 12); y++) out.push({ at: y, label: String(y), tip: String(y), ms: 0 });
+		for (const x of list) out[new Date(x.day).getFullYear() - out[0].at].ms += x.ms;
+		return out;
+	}
+	for (let i = from; i <= to; i++) out.push({ at: i, label: to - from > 11 && (i - from) % 3 ? '' : RS_MON[i % 12], tip: RS_MONTH[i % 12] + ' ' + Math.floor(i / 12), ms: 0 });
+	for (const x of list) out[ym(x.day) - from].ms += x.ms;
+	return out;
+}
+/* at most four even steps above the tallest column: {step, top} in ms */
+function rsAxis(max) {
+	const m = max / RS_MIN, step = [5, 15, 30, 60, 120, 240, 300, 600, 1200, 3000, 6000, 12000, 30000].find((x) => m <= x * 4) || 60000;
+	return { step: step * RS_MIN, top: Math.max(1, Math.ceil(m / step)) * step * RS_MIN };
 }
 // >>>TIME (pure)
 function rsGone(raw) { return !!(raw && (raw.dlt & 14)); }
@@ -1948,8 +2077,6 @@ const RS_SVG = {
 	play: '<path d="M7 4v16l13 -8z"/>',
 };
 const rsEsc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const RS_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const RS_WDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const rsHM = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const rsDay0 = (ms) => { const d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
 /* the date itself, never "Today": a session is read for billing later (his ask 2026-12-28) */
@@ -2011,7 +2138,7 @@ class RsTime {
 	stop() {
 		if (!this.on) return;
 		this.on = false; this.ready = false;
-		this.close(); this.closeAsk();
+		this.close(); this.closeAsk(); if (this.did) this.didEnd(true);
 		clearInterval(this.timer); this.timer = null;
 		clearTimeout(this.pend); this.pend = null;
 		for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) window.removeEventListener(t, this.onPress, true);
@@ -2300,17 +2427,17 @@ class RsTime {
 	 * of and the collections they are in. A sub-project's time counts in each
 	 * (his ruling 2026-12-28), once per total. */
 	outers(g) {
-		const out = [g], seen = new Set([g]), add = (x) => { if (this.projects[x] && out.indexOf(x) < 0) out.push(x); };
+		const out = [g], colls = [], seen = new Set([g]), add = (x, l) => { if (this.projects[x] && l.indexOf(x) < 0) l.push(x); };
 		let rec = null;
 		try { rec = this.projects[g] === 'c' ? null : this.data.getRecord(g); } catch (e) {}
 		for (let i = 0; rec && i < 10; i++) {
-			add(this.collOf(rec));
+			add(this.collOf(rec), colls);
 			let nx = null;
 			try { nx = rec.prop('parent_page').linkedRecord(); } catch (e) {}
 			if (!nx || seen.has(nx.guid)) break;
-			seen.add(nx.guid); add(nx.guid); rec = nx;
+			seen.add(nx.guid); add(nx.guid, out); rec = nx;
 		}
-		return out;
+		return out.concat(colls);
 	}
 	/* The nearest project of a session, the one on its row: chosen there, else the
 	 * page or collection it was on when that is tracked. */
@@ -2343,9 +2470,10 @@ class RsTime {
 	/* every session, the running one last, each with live parents where known */
 	sessions() {
 		const out = [];
-		for (const x of this.rows.values()) out.push(x);
+		/* whole minutes, as they are written: the rows then add up to every total */
+		for (const x of this.rows.values()) { x.ms -= x.ms % RS_MIN; out.push(x); }
 		const c = this.clock;
-		if (c) out.push({ g: null, run: true, k: c.k, pg: c.pg, j: c.j || null, nj: c.nj, name: c.n, s: c.s, e: Date.now(), ms: Math.max(0, Date.now() - c.s), day: rsDay0(c.s), o: Date.now(), up: c.up || [], un: c.un || [], note: '' });
+		if (c) out.push({ g: null, run: true, k: c.k, pg: c.pg, j: c.j || null, nj: c.nj, name: c.n, s: c.s, e: Date.now(), ms: Math.max(0, Date.now() - c.s), day: rsDay0(c.s), o: Date.now(), up: c.up || [], un: c.un || [], note: c.nt || '' });
 		for (const x of out) {
 			const p = x.k[0] === 'X' ? null : this.parents(x.k, x.pg);
 			x.ups = p ? p.up : x.up; x.uns = p ? p.un : x.un;
@@ -2409,7 +2537,7 @@ class RsTime {
 	/* `c` as a finished row; under a minute is a slip and is not kept */
 	bank(c, end) {
 		if (!c || end - c.s < RS_MIN) return null;
-		return this.add({ k: c.k, pg: c.pg, name: this.nameOf(c.k, c.n), j: this.projOf(c), nj: c.nj, s: c.s, e: end, up: c.up, un: c.un });
+		return this.add({ k: c.k, pg: c.pg, name: this.nameOf(c.k, c.n), j: this.projOf(c), nj: c.nj, s: c.s, e: end, up: c.up, un: c.un, note: c.nt || '' });
 	}
 	async begin(k, pg) {
 		if (!this.isReady()) return;
@@ -2426,10 +2554,12 @@ class RsTime {
 		if (this.off[k.slice(1)]) { delete this.off[k.slice(1)]; this.put(RS_TIME_KEY); }
 		this.changed();
 		const undo = () => { if (this.clock === c) { this.clock = prev || null; if (saved) this.drop(saved); this.put(RS_CLOCK_KEY); this.changed(); } };
-		this.p.toast((saved ? 'Saved ' + rsDur(saved.ms) + ' on ' + saved.name + '. Now timing ' : 'Timing ') + c.n + '.', prev ? undo : null);
+		if (saved) this.askDid(saved, undo, false, 'Now timing ' + c.n + '.');
+		else this.p.toast('Timing ' + c.n + '.', prev ? undo : null);
 		if (ask) this.askProject(c, ask);
 	}
-	pause(end, word) {
+	/* `quiet`: what follows asks for the rest itself */
+	pause(end, word, quiet) {
 		const c = this.clock;
 		if (!c || !this.isReady()) return null;
 		const saved = this.bank(c, end || Date.now());
@@ -2437,8 +2567,52 @@ class RsTime {
 		this.put(RS_CLOCK_KEY);
 		this.changed();
 		const undo = () => { if (this.clock) return; this.clock = c; if (saved) this.drop(saved); this.put(RS_CLOCK_KEY); this.changed(); };
-		this.p.toast((word ? word + ' ' : '') + (saved ? 'Saved ' + rsDur(saved.ms) + ' on ' + saved.name + '.' : 'Under a minute on ' + this.nameOf(c.k, c.n) + ', so nothing was saved.'), undo);
+		if (saved && !quiet) this.askDid(saved, undo, !word && !this.pv);
+		else if (!saved) this.p.toast((word ? word + ' ' : '') + ('Under a minute on ' + this.nameOf(c.k, c.n) + ', so nothing was saved.'), undo);
 		return saved;
+	}
+	/* One line about what was done, for the report. The time is saved already:
+	 * left alone, the box goes away. It takes the keyboard only when he stopped
+	 * the clock himself, never when he ticks a task or starts another. */
+	askDid(x, undo, focus, more) {
+		if (this.did) this.didEnd(true);
+		const el = this.did = document.createElement('div'), back = document.activeElement;
+		el.className = 'rs-tp rs-tp-did';
+		el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'What did you do?');
+		el.innerHTML = '<div class="rs-tp-sum"><b>' + rsEsc(x.name) + '</b><span>' + rsDur(x.ms) + ' saved</span></div>'
+			+ '<input type="text" class="rs-tp-in" autocomplete="off" aria-label="What did you do?" placeholder="What did you do?" value="' + rsEsc(x.note) + '">'
+			+ '<div class="rs-tp-read"><span>' + (more ? rsEsc(more) : rsHM(x.s) + ' to ' + rsHM(x.e)) + '<button type="button" class="rs-tp-link" data-d="undo">Undo</button></span>' + (rsTouchUI() ? '<button type="button" class="rs-tp-link" data-d="save">Save</button>' : '<kbd>Enter saves it</kbd>') + '</div>';
+		const sb = document.querySelector('.statusbar--status-bar'), sr = sb && sb.getBoundingClientRect();
+		el.style.bottom = (window.innerHeight - (sr && sr.height ? sr.top : window.innerHeight) + 16) + 'px';
+		document.body.appendChild(el);
+		this.p.shieldKeys(el);
+		const inp = el.querySelector('input');
+		const done = this.didEnd = (save) => {
+			if (this.did !== el) return;
+			const t = inp.value.trim(), had = el.contains(document.activeElement);
+			this.closeDid();
+			if (save && t !== x.note && this.rows.has(x.g)) { x.note = t; this.q = this.q.then(() => { if (this.rows.has(x.g)) this.change(x); }).catch(() => {}); this.changed(); }
+			if (had && back && back.isConnected && back.focus) back.focus({ preventScroll: true });
+		};
+		/* gone after a while unless he is in it; what is typed is never lost */
+		const wait = () => { clearTimeout(this.didT); this.didT = setTimeout(() => { if (el.matches(':hover') || (inp.value.trim() !== x.note && document.activeElement === inp)) wait(); else done(true); }, 12000); };
+		for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'dblclick']) el.addEventListener(t, (e) => { e.stopPropagation(); if (e.target !== inp) e.preventDefault(); });
+		el.addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('[data-d]'), a = b && b.getAttribute('data-d'); if (a === 'save') done(true); else if (a === 'undo') { this.closeDid(); undo(); } });
+		inp.addEventListener('input', wait);
+		this.didKeys = (e) => {
+			if (!el.contains(e.target) || (e.key !== 'Enter' && e.key !== 'Escape')) return;
+			e.preventDefault(); e.stopPropagation();
+			done(e.key === 'Enter');
+		};
+		window.addEventListener('keydown', this.didKeys, true);
+		wait();
+		if (focus && !rsTouchUI()) inp.focus({ preventScroll: true });
+	}
+	closeDid() {
+		if (!this.did) return;
+		clearTimeout(this.didT);
+		window.removeEventListener('keydown', this.didKeys, true);
+		this.did.remove(); this.did = null;
 	}
 	/* a task or page was marked done, on this device */
 	onDone(k) { if (this.on && this.ready && this.p.timeStopDone !== false && this.running(k)) this.pause(null, 'Done.'); }
@@ -2838,11 +3012,12 @@ class RsTime {
 		if (!this.isReady()) return;
 		this.close();
 		this.p.refreshMenuColors();
-		const g = k.slice(1), proj = k[0] === 'C' || !!this.projects[g];
-		this.pv = { k: k[0] === 'C' ? null : k, pg, j: proj ? g : null, every: false, span: 'all', edit: null, text: '', rect, back: document.activeElement };
+		const g = k.slice(1), all = k === '*', proj = all || k[0] === 'C' || !!this.projects[g];
+		this.pv = { k: all || k[0] === 'C' ? null : k, pg, j: all ? '*' : proj ? g : null, every: false, edit: null, text: '', rect, back: document.activeElement };
+		if (proj) this.aim(this.pv.j);
 		const el = this.el = document.createElement('div');
-		el.className = 'rs-tp' + (rsTouchUI() ? ' is-sheet' : '') + (proj ? ' is-proj' : '');
-		el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Time spent'); el.tabIndex = -1;
+		el.className = 'rs-tp' + (rsTouchUI() ? ' is-sheet' : '') + (proj ? ' is-center' : '');
+		el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', proj ? 'Time report' : 'Time spent'); el.tabIndex = -1;
 		document.body.appendChild(el);
 		this.p.shieldKeys(el);
 		el.addEventListener('mousedown', (e) => { e.stopPropagation(); if (!e.target.closest('input,textarea')) e.preventDefault(); });
@@ -2880,8 +3055,8 @@ class RsTime {
 	}
 	place() {
 		const el = this.el, a = this.pv.rect;
-		if (el.classList.contains('is-sheet')) return;
-		const sb = document.querySelector('.statusbar'), sr = sb && sb.getBoundingClientRect();
+		if (this.pv.j || el.classList.contains('is-sheet')) return;
+		const sb = document.querySelector('.statusbar--status-bar'), sr = sb && sb.getBoundingClientRect();
 		const floor = (sr && sr.height ? sr.top : window.innerHeight) - 8;
 		const w = el.offsetWidth, h = el.offsetHeight;
 		let top = a.bottom + 4;
@@ -2893,9 +3068,9 @@ class RsTime {
 	/* after it grew: only as far up as it must */
 	settle() {
 		const el = this.el;
-		if (!el || el.classList.contains('is-sheet')) return;
+		if (!el || this.pv.j || el.classList.contains('is-sheet')) return;
 		el.style.maxHeight = '';
-		const sb = document.querySelector('.statusbar'), sr = sb && sb.getBoundingClientRect();
+		const sb = document.querySelector('.statusbar--status-bar'), sr = sb && sb.getBoundingClientRect();
 		const floor = (sr && sr.height ? sr.top : window.innerHeight) - 8, r = el.getBoundingClientRect();
 		if (this.pv.rect.up) el.style.top = Math.max(8, floor - r.height) + 'px';
 		else if (r.bottom > floor) el.style.top = Math.max(8, floor - r.height) + 'px';
@@ -2916,9 +3091,10 @@ class RsTime {
 		this.calc();
 		const f = el.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) ? document.activeElement : null;
 		const keep = f && f.getAttribute('data-f') ? { f: f.getAttribute('data-f'), a: f.selectionStart, b: f.selectionEnd } : null;
-		const sc = el.querySelector('.rs-tp-list'), top = sc ? sc.scrollTop : 0;
-		el.innerHTML = v.j ? this.projectHTML() : this.taskHTML();
-		const sc2 = el.querySelector('.rs-tp-list'); if (sc2) sc2.scrollTop = top;
+		const sc = el.querySelector('.rs-tp-list'); if (sc) v.top = sc.scrollTop;
+		el.classList.toggle('is-report', !!v.j && !v.edit);
+		el.innerHTML = v.j ? this.reportHTML() : this.taskHTML();
+		const sc2 = el.querySelector('.rs-tp-list'); if (sc2) sc2.scrollTop = v.top || 0;
 		if (keep) { const n = el.querySelector('[data-f="' + keep.f + '"]'); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(keep.a, keep.b); } catch (e) {} } }
 		this.live();
 		this.settle();
@@ -2975,11 +3151,12 @@ class RsTime {
 		const ed = this.pv.edit, d = new Date(ed.day);
 		const fld = (label, inner) => '<label><span>' + label + '</span>' + inner + '</label>';
 		const day = d.getDate() + ' ' + RS_MON[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
+		const note = '<div class="rs-tp-grid is-one">' + fld('Note', '<textarea class="rs-tp-in" data-f="note" rows="4" placeholder="What you did">' + rsEsc(ed.note) + '</textarea>') + '</div>';
+		if (ed.run) return '<div class="rs-tp-sec"><div class="rs-tp-mut">' + rsEsc(ed.who) + '</div>' + note + '</div><div class="rs-tp-foot"><span></span><span class="rs-tp-r"><button type="button" class="rs-tp-btn" data-t="cancel">Cancel</button><button type="button" class="rs-tp-btn is-main" data-t="save">Save</button></span></div>';
 		const inp = (f, val, ph) => '<input type="text" class="rs-tp-in" data-f="' + f + '" autocomplete="off" spellcheck="false" placeholder="' + (ph || '') + '" value="' + rsEsc(val) + '">';
 		return '<div class="rs-tp-sec"><div class="rs-tp-cap">' + (ed.g ? 'Edit session' : 'Add session') + '</div>' + (ed.who ? '<div class="rs-tp-mut">' + rsEsc(ed.who) + '</div>' : '') + '<div class="rs-tp-grid">'
 			+ fld('Day', '<button type="button" class="rs-tp-in" data-t="day">' + day + '</button>') + fld('From', inp('from', ed.from, '10:00')) + fld('To', inp('to', ed.to, '11:30')) + fld('Length', inp('len', ed.len, '1h 30m')) + '</div>'
-			+ '<div class="rs-tp-grid is-one">' + fld('Note', '<textarea class="rs-tp-in" data-f="note" rows="4" placeholder="What you did">' + rsEsc(ed.note) + '</textarea>') + '</div>'
-			+ (ed.bad ? '<div class="rs-tp-bad" role="alert">Type From and To, like 10:00 and 11:30, or only a length.</div>' : '') + '</div>'
+			+ note + (ed.bad ? '<div class="rs-tp-bad" role="alert">Type From and To, like 10:00 and 11:30, or only a length.</div>' : '') + '</div>'
 			+ '<div class="rs-tp-foot">' + (ed.g ? '<button type="button" class="rs-tp-link" data-t="del" data-g="' + ed.g + '"><span class="ti ti-trash"></span>Delete</button>' : '<span></span>') + '<span class="rs-tp-r"><button type="button" class="rs-tp-btn" data-t="cancel">Cancel</button><button type="button" class="rs-tp-btn is-main" data-t="save">' + (ed.g ? 'Save' : 'Add') + '</button></span></div>';
 	}
 	beginEdit(x) { this.pv.edit = { g: x.g, who: x.k === this.pv.k ? '' : this.nameOf(x.k, x.name), auto: x.s ? 'len' : 'to', s: x.s, e: x.e, day: x.day, from: x.s ? rsHM(x.s) : '', to: x.e ? rsHM(x.e) : '', len: rsDur(x.ms), note: x.note || '' }; this.render(); }
@@ -3017,68 +3194,166 @@ class RsTime {
 		rsFormFill(v.edit, f);
 		for (const o of ['to', 'len']) if (o !== f) this.el.querySelector('[data-f="' + o + '"]').value = v.edit[o];
 	}
-	/* ---------- a project ---------- */
-	spanOf() {
-		const n = new Date(), s = this.pv.span;
-		if (s === 'all') return [0, Infinity];
-		const m = n.getMonth() - (s === 'last' ? 1 : 0);
-		return [new Date(n.getFullYear(), m, 1).getTime(), new Date(n.getFullYear(), m + 1, 1).getTime()];
+	/* ---------- the report ---------- */
+	/* Everything on one project, or on all ('*'): the period he picks, a row per
+	 * session, per task or per project. "What was done" is the session's note. */
+	report() {
+		if (!this.isReady()) return;
+		const h = this.here();
+		if (h && !h.err && this.projects[h.g]) this.open((h.kind === 'c' ? 'C' : 'R') + h.g, h.g, null);
+		else this.open('*', null, null);
 	}
-	projectData() {
-		const g = this.pv.j, [a, b] = this.spanOf();
-		const list = this.tot.list.filter((x) => x.in.indexOf(g) >= 0 && x.day >= a && x.day < b);
-		const skip = (k) => k === 'R' + g;
-		const tree = rsTimeTree(list.map((x) => { const keep = x.ups.map((k, i) => [k, x.uns[i]]).filter(([k]) => !skip(k));
+	/* point the box at a project: this month, or the last one it has time in */
+	aim(j) {
+		const v = this.pv;
+		this.calc();
+		Object.assign(v, { j, k: this.projects[j] === 'p' ? 'R' + j : null, pg: j === '*' ? null : j, tab: j === '*' ? 'projects' : v.tab && v.tab !== 'projects' ? v.tab : 'days', miss: false, top: 0 });
+		this.near(v.unit || 'month');
+		this.readDone(this.tot.list).catch(() => {});
+	}
+	/* show `unit`, on a period that has time: the one he is in when it does, else
+	 * the last in what he was looking at, else the last of all */
+	near(unit) {
+		const v = this.pv, was = v.unit ? rsSpan(v.unit, v.at) : null, at = v.at || Date.now(), [a, b] = rsSpan(unit, at);
+		const days = this.tot.list.filter((x) => v.j === '*' || x.in.indexOf(v.j) >= 0).map((x) => x.day), seen = was ? days.filter((d) => d >= was[0] && d < was[1]) : [];
+		v.unit = unit;
+		v.at = !days.length || days.some((d) => d >= a && d < b) ? at : Math.max(...(seen.length ? seen : days));
+	}
+	/* a line's status is only on its handle, and its page may not be loaded */
+	async readDone(list) {
+		const pages = new Set(list.filter((x) => x.k[0] === 'L' && x.pg).map((x) => x.pg)), got = new Map();
+		for (const g of pages) {
+			let items = [];
+			try { const rec = this.data.getRecord(g); items = (rec && await rec.getLineItems()) || []; } catch (e) {}
+			for (const li of items) { try { const st = li.getTaskStatus(); if (st) got.set(li.guid, st); } catch (e) {} }
+		}
+		this.stat = got;
+		if (this.pv && this.pv.j && !this.pv.edit) this.render();
+	}
+	/* true, false, or null for what is no task */
+	isDone(k) {
+		const g = k.slice(1);
+		if (k[0] === 'L') { const s = this.stat && this.stat.get(g); return s ? s === 'done' : null; }
+		try { const s = k[0] === 'R' && this.data.getRecord(g) ? this.p.pcState(g) : null; return s ? s === 'done' : null; } catch (e) { return null; }
+	}
+	projIcon(g) {
+		if (g === '*' || g === '-') return 'ti-stopwatch';
+		try {
+			const i = this.projects[g] === 'c' ? this.data.getPluginByGuid(g).getConfiguration().icon : this.data.getRecord(g).getIcon(true);
+			if (/^ti-[\w-]+$/.test(i || '')) return i;
+		} catch (e) {}
+		return this.projects[g] === 'c' ? 'ti-folder' : 'ti-file-text';
+	}
+	reportData() {
+		const v = this.pv, g = v.j, [a, b] = rsSpan(v.unit, v.at), all = this.tot.list.filter((x) => g === '*' || x.in.indexOf(g) >= 0);
+		const sum = (l) => l.reduce((n, x) => n + x.ms, 0), at = (x) => x.s || x.day;
+		const list = all.filter((x) => x.day >= a && x.day < b).sort((x, y) => at(y) - at(x));
+		/* what each session is under, inside this project */
+		const up = new Map(list.map((x) => {
+			const keep = x.ups.map((k, i) => [k, x.uns[i]]).filter(([k]) => k !== 'R' + g);
 			/* a sub-project the task only links to still gets its row */
 			const j = x.in[0], jk = 'R' + j;
-			if (j !== g && x.k !== jk && !keep.some((y) => y[0] === jk)) keep.push([jk, this.projName(j)]);
-			return { k: x.k, name: x.name, ms: x.ms, up: keep.map((y) => y[0]), upNames: keep.map((y) => y[1]) }; }));
-		const days = list.map((x) => x.day);
-		return { tree, list, total: list.reduce((n, x) => n + x.ms, 0), from: Math.min(...days), to: Math.max(...days), n: list.length };
+			if (j && j !== g && x.k !== jk && !keep.some((y) => y[0] === jk)) keep.push([jk, this.projName(j)]);
+			return [x, keep];
+		}));
+		const days = list.map((x) => x.day), show = v.miss ? list.filter((x) => !x.note) : list;
+		return { list, show, up, total: sum(list), sum: sum(show), ever: sum(all), from: Math.min(...days), to: Math.max(...days), n: list.length, days: new Set(days).size, miss: list.filter((x) => !x.note).length, tasks: this.tasksIn(list, g) };
 	}
+	/* {n, done}: what was worked on, a project's own page aside */
+	tasksIn(list, g) { const ks = [...new Set(list.map((x) => x.k))].filter((k) => k !== 'R' + g); return { n: ks.length, done: ks.filter((k) => this.isDone(k)).length }; }
+	taskTree(d) { return rsTimeTree(d.show.map((x) => ({ k: x.k, name: x.name, ms: x.ms, up: d.up.get(x).map((y) => y[0]), upNames: d.up.get(x).map((y) => y[1]) }))); }
+	projTree(d) { return rsTimeTree(d.list.map((x) => (x.in.length ? { k: x.in[0], name: this.projName(x.in[0]), ms: x.ms, up: x.in.slice(1), upNames: x.in.slice(1).map((g) => this.projName(g)) } : { k: '-', name: 'No project', ms: x.ms }))); }
+	label(k, name) { return this.pv.k && k === this.pv.k ? 'This page' : this.nameOf(k, name); }
 	dates(d, year) {
 		if (!d.n) return '';
 		const f = (ms, y) => { const t = new Date(ms); return t.getDate() + ' ' + RS_MON[t.getMonth()] + (y ? ' ' + t.getFullYear() : ''); };
 		const two = new Date(d.from).getFullYear() !== new Date(d.to).getFullYear();
 		return d.from === d.to ? f(d.from, year) : f(d.from, two) + ' to ' + f(d.to, year || two);
 	}
-	projectHTML() {
-		const v = this.pv, d = this.projectData(), run = this.clock && v.k && this.running(v.k);
-		const tab = (id, label) => '<button type="button" data-t="span" data-s="' + id + '"' + (v.span === id ? ' class="is-on"' : '') + '>' + label + '</button>';
-		const at = (x) => x.s || x.day;
-		const head = '<div class="rs-tp-head"><h2>' + rsEsc(this.projName(v.j)) + (v.edit ? '' : '<button type="button" class="rs-tp-link" data-t="untrack">Stop Tracking</button>') + '</h2>';
-		if (v.edit) return head + '</div>' + this.editHTML();
-		const rows = [];
-		const walk = (l, dep) => { for (const n of l) { rows.push('<div class="rs-tp-row' + (dep ? ' is-sub' : '') + '" style="padding-left:' + dep * 20 + 'px"><span class="rs-tp-n">' + rsEsc(n.k === v.k ? 'This page' : this.nameOf(n.k, n.name)) + '</span><span class="rs-tp-t">' + rsDur(n.ms) + '</span></div>');
-			if (!v.flat) for (const x of d.list.filter((y) => y.k === n.k).sort((a, b) => at(b) - at(a))) rows.push(this.sessRow(x, '', 16 + (dep + 1) * 20));
-			walk(n.kids, dep + 1); } };
-		walk(d.tree, 0);
-		return head + '<div class="rs-tp-tabs">' + tab('month', 'This Month') + tab('last', 'Last Month') + tab('all', 'All Time') + '</div>'
-			+ '<div class="rs-tp-sum"><b>' + rsDur(d.total) + '</b><span>' + this.dates(d) + '</span></div></div>'
-			+ '<div class="rs-tp-sec rs-tp-list">' + (rows.length ? '<div class="rs-tp-row"><span class="rs-tp-cap">Tasks</span><button type="button" class="rs-tp-link" data-t="sess">' + (v.flat ? 'Show Sessions' : 'Hide Sessions') + '</button></div>' : '') + (rows.join('') || '<div class="rs-tp-mut">' + (v.span === 'month' ? 'No time this month.' : v.span === 'last' ? 'No time last month.' : 'No time yet.') + '</div>') + '</div>'
-			+ '<div class="rs-tp-foot"><span class="rs-tp-r"><button type="button" class="rs-tp-btn" data-t="copy"' + (d.n ? '' : ' disabled') + '><span class="ti ti-copy"></span>Copy as Table</button>'
-			+ (v.k ? '<button type="button" class="rs-tp-btn" data-t="clock"><span class="ti ' + (run ? 'ti-player-pause' : 'ti-player-play') + '"></span>' + (run ? 'Pause Clock' : 'Start Clock') + '</button><button type="button" class="rs-tp-btn" data-t="new"><span class="ti ti-calendar"></span>Add Time</button>' : '')
-			+ '</span><button type="button" class="rs-tp-link" data-t="log">Open Time Log<span class="ti ti-arrow-up-right"></span></button></div>';
+	chartHTML(d) {
+		const v = this.pv, bars = rsSpanBars(d.list, v.unit, v.at), max = Math.max(0, ...bars.map((x) => x.ms));
+		if (!max) return '';
+		const { step, top } = rsAxis(max);
+		let h = '';
+		for (let t = 0; t <= top; t += step) h += '<span class="rs-rp-l" style="bottom:' + t * 100 / top + '%"><b>' + (t ? rsDur(t) : '0') + '</b></span>';
+		return '<div class="rs-rp-c"><div class="rs-rp-p">' + h + bars.map((x, i) => '<span class="rs-rp-b' + (i > bars.length * 0.75 ? ' is-end' : '') + '"' + (x.ms ? ' data-tip="' + x.tip + ', ' + rsDur(x.ms) + '"><i style="height:max(2px,' + (x.ms * 100 / top).toFixed(1) + '%)"></i>' : '>') + (x.label ? '<em>' + x.label + '</em>' : '') + '</span>').join('') + '</div></div>';
 	}
-	/* What the box shows: a row per session, or per task when they are hidden, so
-	 * the last two columns always add up to the total. */
+	reportHTML() {
+		const v = this.pv, d = this.reportData(), all = v.j === '*', run = this.clock && v.k && this.running(v.k), name = all ? 'All Projects' : this.projName(v.j);
+		if (v.edit) return '<div class="rs-tp-head"><h2>' + rsEsc(name) + '</h2></div>' + this.editHTML();
+		const ib = (t, icon, label, cls) => '<button type="button" class="rs-rp-ib ' + (cls || '') + '" data-t="' + t + '" aria-label="' + label + '"><span class="ti ' + icon + '"></span></button>';
+		const fig = (label, val, big) => '<div' + (big ? ' class="is-big"' : '') + '><span>' + label + '</span><b>' + val + '</b></div>';
+		const nice = (t) => t.n + (t.done ? ', ' + t.done + ' done' : '');
+		const projects = all ? new Set(d.list.map((x) => x.in[0]).filter(Boolean)).size : 0;
+		const tab = (id, label) => '<button type="button" data-t="tab" data-s="' + id + '"' + (v.tab === id ? ' class="is-on"' : '') + '>' + label + '</button>';
+		let h = '<div class="rs-rp-h"><button type="button" class="rs-rp-pick" data-t="pick"><span class="ti ' + this.projIcon(v.j) + '"></span>' + rsEsc(name) + '<span class="ti ti-chevron-down"></span></button>'
+			+ (v.unit === 'all' ? '' : ib('prev', 'ti-chevron-left', 'Earlier')) + '<button type="button" class="rs-tp-btn" data-t="unit">' + rsSpanLabel(v.unit, v.at) + '<span class="ti ti-chevron-down"></span></button>' + (v.unit === 'all' ? '' : ib('next', 'ti-chevron-right', 'Later'))
+			+ ib('shut', 'ti-x', 'Close', 'rs-rp-x') + '</div>';
+		if (d.n) h += '<div class="rs-rp-s"><div class="rs-rp-f">' + fig(d.ever > d.total ? 'Total (' + rsDur(d.ever) + ' in all)' : 'Total', rsDur(d.total), true)
+			+ (all ? fig('Projects', projects, true) : d.tasks.n ? fig('Tasks worked on', nice(d.tasks), true) : fig('Sessions', d.n, true))
+			+ fig('Days worked', d.days) + fig('Average day', rsDur(d.total / d.days)) + '</div>' + this.chartHTML(d) + '</div>'
+			+ '<div class="rs-rp-t"><div class="rs-tp-tabs">' + (all ? tab('projects', 'Projects') : '') + tab('days', 'Days') + tab('tasks', 'Tasks') + '</div>'
+			+ (v.tab !== 'projects' && (d.miss || v.miss) ? '<button type="button" class="rs-tp-link" data-t="miss">' + (v.miss ? 'Show All Sessions' : '<span class="ti ti-pencil"></span>' + (d.miss === 1 ? '1 session has' : d.miss + ' sessions have') + ' no note') + '</button>' : '') + '</div>';
+		h += '<div class="rs-tp-list is-' + v.tab + '">' + (d.n ? this[v.tab + 'HTML'](d, nice) || '<div class="rs-rp-none">Every session has a note.</div>'
+			: '<div class="rs-rp-none">' + (d.ever ? 'No time in ' + rsSpanLabel(v.unit, v.at) + '.<button type="button" class="rs-tp-link" data-t="ever">Show All Time</button>' : 'No time yet.') + '</div>') + '</div>';
+		return h + '<div class="rs-tp-foot"><span class="rs-tp-r"><button type="button" class="rs-tp-btn" data-t="copy"' + (d.n ? '' : ' disabled') + '><span class="ti ti-copy"></span>Copy as Table</button>'
+			+ (v.k ? '<button type="button" class="rs-tp-btn" data-t="clock"><span class="ti ' + (run ? 'ti-player-pause' : 'ti-player-play') + '"></span>' + (run ? 'Pause Clock' : 'Start Clock') + '</button><button type="button" class="rs-tp-btn" data-t="new"><span class="ti ti-calendar"></span>Add Time</button>' : '')
+			+ '</span><span class="rs-tp-r">' + (all ? '' : '<button type="button" class="rs-tp-link" data-t="untrack">Stop Tracking</button>') + '<button type="button" class="rs-tp-link" data-t="log">Open Time Log<span class="ti ti-arrow-up-right"></span></button></span></div>';
+	}
+	tick0(k) { const s = this.isDone(k); return s === null ? '' : '<span class="rs-rp-cb' + (s ? ' is-on ti-check' : '') + '" role="img" aria-label="' + (s ? 'Done' : 'Not done') + '"></span>'; }
+	/* the note, or a way to add it; a click opens the session */
+	noteHTML(x, day) {
+		const t = new Date(x.day);
+		return '<button type="button" class="rs-rp-note' + (day ? ' is-day' : '') + '" data-n="1" ' + (x.run ? 'data-t="runnote"' : 'data-t="edit" data-g="' + x.g + '"') + '>' + (day ? '<span class="is-mut">' + t.getDate() + ' ' + RS_MON[t.getMonth()] + '</span><span>' : '')
+			+ (x.note ? rsEsc(x.note) : '<span class="rs-tp-link"><span class="ti ti-pencil"></span>Add Note</span>') + (day ? '</span>' : '') + '</button>';
+	}
+	share(ms, total) { return '<div class="rs-rp-share"><div class="rs-rp-bar"><i style="width:' + (total ? ms * 100 / total : 0).toFixed(1) + '%"></i></div></div>'; }
+	daysHTML(d) {
+		return d.show.length ? '<div class="rs-rp-g is-hd"><span>When</span><span>Task</span><span>What was done</span><span class="is-r is-mut">Length</span></div>' + d.show.map((x) => {
+			const path = d.up.get(x).map(([k, n]) => this.nameOf(k, n)).reverse().join(' / ');
+			return '<div class="rs-rp-g"><div>' + rsDayLabel(x.s || x.day) + (x.s ? '<small>' + rsHM(x.s) + ' to ' + (x.run ? 'now' : rsHM(x.e)) + '</small>' : '') + '</div><div class="rs-rp-task"><div class="rs-rp-n">' + this.tick0(x.k) + '<span>' + rsEsc(this.label(x.k, x.name)) + '</span></div>' + (path ? '<small>' + rsEsc(path) + '</small>' : '') + '</div>'
+				+ '<div class="rs-rp-what">' + this.noteHTML(x) + '</div><div class="is-r' + (x.run ? ' is-run' : '') + '">' + (x.run ? '' : '<span class="rs-tp-acts"><button type="button" class="ti ti-pencil" aria-label="Edit this session" data-t="edit" data-g="' + x.g + '"></button><button type="button" class="ti ti-trash" aria-label="Delete this session" data-t="del" data-g="' + x.g + '"></button></span>') + '<span' + (x.run ? ' data-live="run"' : '') + '>' + rsDur(x.ms) + '</span></div></div>';
+		}).join('') : '';
+	}
+	tasksHTML(d) {
+		if (!d.show.length) return '';
+		const rows = [];
+		const walk = (l, dep) => { for (const n of l) {
+			const own = d.show.filter((x) => x.k === n.k).reverse(), pad = dep ? ' style="padding-left:' + dep * 22 + 'px"' : '';
+			rows.push('<div class="rs-rp-g"><div' + pad + '><div class="rs-rp-n">' + this.tick0(n.k) + '<span>' + rsEsc(this.label(n.k, n.name)) + '</span></div>' + (n.own && n.kids.length ? '<small>' + rsDur(n.own) + ' here, ' + rsDur(n.ms - n.own) + ' in ' + (n.k[0] === 'L' ? 'sub-tasks' : 'tasks') + '</small>' : '') + '</div>'
+				+ '<div class="rs-rp-what">' + (v => v.length ? v.map((x) => this.noteHTML(x, true)).join('') : '')(this.pv.miss ? own : own.filter((x) => x.note)) + '</div><div class="is-r is-mut rs-rp-cnt">' + (own.length || '') + '</div>' + this.share(n.ms, d.sum) + '<div class="is-r">' + rsDur(n.ms) + '</div></div>');
+			walk(n.kids, dep + 1);
+		} };
+		walk(this.taskTree(d), 0);
+		return '<div class="rs-rp-g is-hd"><span>Task</span><span>What was done</span><span class="is-r is-mut">Sessions</span><span>Share</span><span class="is-r is-mut">Time</span></div>' + rows.join('');
+	}
+	projectsHTML(d, nice) {
+		const rows = [];
+		const walk = (l, dep) => { for (const n of l) {
+			const mine = d.list.filter((x) => (n.k === '-' ? !x.in.length : x.in.indexOf(n.k) >= 0)), last = new Date(Math.max(...mine.map((x) => x.day))), t = this.tasksIn(mine, n.k);
+			rows.push('<div class="rs-rp-g"' + (n.k === '-' ? '' : ' data-t="goto" data-p="' + n.k + '"') + '><div' + (dep ? ' style="padding-left:' + dep * 22 + 'px"' : '') + '><div class="rs-rp-n' + (n.k === '-' ? ' is-mut' : '') + '"><span class="ti ' + this.projIcon(n.k) + '"></span>' + (n.k === '-' ? '<span>No project</span>' : '<button type="button" data-t="goto" data-p="' + n.k + '" style="text-align:left">' + rsEsc(n.name) + '</button>') + '</div></div>'
+				+ '<div class="is-mut">' + (n.kids.length ? n.kids.length + (n.kids.length === 1 ? ' project' : ' projects') : t.n ? (t.n === 1 ? '1 task' : t.n + ' tasks') + (t.done ? ', ' + t.done + ' done' : '') : '') + '</div><div class="is-mut">' + last.getDate() + ' ' + RS_MON[last.getMonth()] + '</div>' + this.share(n.ms, d.total) + '<div class="is-r">' + rsDur(n.ms) + '</div></div>');
+			walk(n.kids, dep + 1);
+		} };
+		walk(this.projTree(d), 0);
+		return '<div class="rs-rp-g is-hd"><span>Project</span><span>Tasks</span><span>Last worked</span><span>Share</span><span class="is-r is-mut">Time</span></div>' + rows.join('');
+	}
+	/* What the tab shows, as rows of text. A parent's row has only its own time
+	 * here, so the last two columns always add up to the total. */
 	tableRows() {
-		const d = this.projectData(), nm = (n) => (n.k === this.pv.k ? 'This page' : this.nameOf(n.k, n.name));
-		if (this.pv.flat) return { d, rows: [['Task', 'Time', 'Hours']].concat(d.tree.map((n) => [nm(n), rsDur(n.ms), rsDurHours(n.ms)]), [['Total', rsDur(d.total), rsDurHours(d.total)]]) };
-		const name = new Map();
-		const walk = (l, pre) => { for (const n of l) { name.set(n.k, pre + nm(n)); walk(n.kids, pre + nm(n) + ' / '); } };
-		walk(d.tree, '');
+		const d = this.reportData(), tab = this.pv.tab, flat = (t) => (t || '').replace(/\s*\n\s*/g, ' '), end = (ms) => [rsDur(ms), rsDurHours(ms)];
 		const day = (ms) => { const t = new Date(ms); return RS_WDAY[t.getDay()] + ' ' + t.getDate() + ' ' + RS_MON[t.getMonth()] + ' ' + t.getFullYear(); };
-		const list = d.list.slice().sort((a, b) => (a.s || a.day) - (b.s || b.day)), note = list.some((x) => x.note);
-		const cut = (r, n) => (note ? r.concat([n]) : r);
-		return { d, rows: [cut(['Date', 'From', 'To', 'Task', 'Time', 'Hours'], 'Note')].concat(
-			list.map((x) => cut([day(x.day), x.s ? rsHM(x.s) : '', x.s ? rsHM(x.e) : '', name.get(x.k) || x.name, rsDur(x.ms), rsDurHours(x.ms)], (x.note || '').replace(/\s*\n\s*/g, ' '))),
-			[cut(['Total', '', '', '', rsDur(d.total), rsDurHours(d.total)], '')]) };
+		const name = new Map(), nodes = [];
+		const walk = (l, pre) => { for (const n of l) { const t = pre + (tab === 'projects' ? n.name : this.label(n.k, n.name)); name.set(n.k, t); if (n.own) nodes.push(n); walk(n.kids, t + ' / '); } };
+		walk(tab === 'projects' ? this.projTree(d) : this.taskTree(d), '');
+		if (tab === 'projects') return { d, rows: [['Project', 'Time', 'Hours']].concat(nodes.map((n) => [name.get(n.k)].concat(end(n.own))), [['Total'].concat(end(d.total))]) };
+		if (tab === 'tasks') return { d, rows: [['Task', 'What was done', 'Sessions', 'Time', 'Hours']].concat(nodes.map((n) => { const own = d.show.filter((x) => x.k === n.k).reverse(); return [name.get(n.k), own.map((x) => flat(x.note)).filter(Boolean).join(' '), String(own.length)].concat(end(n.own)); }), [['Total', '', String(d.show.length)].concat(end(d.sum))]) };
+		return { d, rows: [['Date', 'From', 'To', 'Task', 'What was done', 'Time', 'Hours']].concat(d.show.slice().reverse().map((x) => [day(x.day), x.s ? rsHM(x.s) : '', x.s ? rsHM(x.e) : '', name.get(x.k) || x.name, flat(x.note)].concat(end(x.ms))), [['Total', '', '', '', ''].concat(end(d.sum))]) };
 	}
 	/* One copy, right wherever it lands: Thymer's own format makes a real table
 	 * in Thymer, HTML one in a document or an e-mail, tabs in a spreadsheet. */
 	async copy() {
-		const { d, rows } = this.tableRows(), title = this.projName(this.pv.j) + ', ' + this.dates(d, true);
+		const { d, rows } = this.tableRows(), title = (this.pv.j === '*' ? 'All Projects' : this.projName(this.pv.j)) + ', ' + (this.pv.unit === 'all' ? this.dates(d, true) : rsSpanLabel(this.pv.unit, this.pv.at));
 		const text = [title, ''].concat(rows.map((r) => r.join('\t'))).join('\n');
 		const cell = (t, r) => '<' + t + '>' + r.map(rsEsc).join('</' + t + '><' + t + '>') + '</' + t + '>';
 		const g32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', id = () => '1' + Array.from({ length: 25 }, () => g32[Math.floor(Math.random() * 32)]).join('');
@@ -3090,7 +3365,7 @@ class RsTime {
 		try {
 			try { await navigator.clipboard.write([new ClipboardItem(Object.assign({ 'web text/thymer': new Blob([json], { type: 'text/thymer' }) }, parts))]); }
 			catch (e) { try { await navigator.clipboard.write([new ClipboardItem(parts)]); } catch (e2) { await navigator.clipboard.writeText(text); } }
-			this.p.toast('Copied ' + rsDur(d.total) + ' as a table.');
+			this.p.toast('Copied ' + rsDur(this.pv && this.pv.tab === 'projects' ? d.total : d.sum) + ' as a table.');
 		} catch (e) { this.p.toast('Could not reach the clipboard.'); }
 	}
 	act(t, b) {
@@ -3101,14 +3376,31 @@ class RsTime {
 		if (t === 'log') { this.openLog(); return; }
 		if (t === 'copy') { this.copy(); return; }
 		if (t === 'this' || t === 'every') { v.every = t === 'every'; this.render(); return; }
-		if (t === 'span') { v.span = b.getAttribute('data-s'); this.render(); return; }
-		if ((t === 'edit' && x) || t === 'new') {
-			if (x) this.beginEdit(x); else this.beginNew();
-			const n = this.el.querySelector('[data-f="' + (x && !x.s ? 'len' : 'from') + '"]');
-			if (!rsTouchUI()) { n.focus(); n.select(); }
+		/* the report: another view of it starts from its top */
+		const go = (o) => { const l = this.el.querySelector('.rs-tp-list'); if (l) l.scrollTop = 0; Object.assign(v, o); this.render(); };
+		if (t === 'shut') { this.close(true); return; }
+		if (t === 'tab') { go({ tab: b.getAttribute('data-s'), miss: false }); return; }
+		if (t === 'miss') { go({ miss: !v.miss }); return; }
+		if (t === 'ever') { go({ unit: 'all' }); return; }
+		if (t === 'prev' || t === 'next') { go({ at: rsSpanStep(v.unit, v.at, t === 'next' ? 1 : -1), miss: false }); return; }
+		if (t === 'goto') { this.aim(b.getAttribute('data-p')); go({}); return; }
+		if (t === 'unit') {
+			const items = [['week', 'Week', 'ti-calendar-week'], ['month', 'Month', 'ti-calendar-month'], ['year', 'Year', 'ti-calendar'], ['all', 'All Time', 'ti-infinity']].map(([id, label, icon]) => ({ v: id, label, icon }));
+			rsMenu(b, items, v.unit, (u) => { if (this.pv !== v) return; this.near(u); go({ miss: false }); }, { search: false, width: 200, alignTo: b, controlRef: () => this.el && this.el.querySelector('[data-t="unit"]') });
 			return;
 		}
-		if (t === 'sess') { v.flat = !v.flat; this.render(); return; }
+		if (t === 'pick') {
+			const items = Object.keys(this.projects).map((g) => ({ v: g, label: this.projName(g), icon: this.projIcon(g) })).sort((a, c) => a.label.localeCompare(c.label));
+			this.p.pcMenu(b, [{ v: '*', label: 'All Projects', icon: this.projIcon('*') }].concat(items), v.j, (g) => { if (this.pv !== v) return; this.aim(g); go({}); }, { alignTo: b, width: 320, controlRef: () => this.el && this.el.querySelector('[data-t="pick"]') });
+			return;
+		}
+		if (t === 'runnote' && this.clock) { v.edit = { run: true, who: this.nameOf(this.clock.k, this.clock.n), note: this.clock.nt || '' }; this.render(); if (!rsTouchUI()) this.el.querySelector('[data-f="note"]').focus(); return; }
+		if ((t === 'edit' && x) || t === 'new') {
+			if (x) this.beginEdit(x); else this.beginNew();
+			const n = this.el.querySelector('[data-f="' + (b.getAttribute('data-n') ? 'note' : x && !x.s ? 'len' : 'from') + '"]');
+			if (!rsTouchUI()) { n.focus(); if (n.tagName === 'INPUT') n.select(); else n.setSelectionRange(n.value.length, n.value.length); }
+			return;
+		}
 		if (t === 'untrack') { const g = v.j; this.close(); this.untrack(g); return; }
 		if (t === 'gone') {
 			const k = v.k, own = this.under(k).length, all = this.under(k, true).length, n = (c) => (c === 1 ? '1 Session' : c + ' Sessions');
@@ -3122,6 +3414,10 @@ class RsTime {
 		if (t === 'del' && x) { v.edit = null; this.remove(x); return; }
 		if (t === 'cancel') { v.edit = null; this.render(); return; }
 		if (t === 'day') { const d = new Date(v.edit.day); this.p.openMiniCal(b, { year: d.getFullYear(), month: d.getMonth(), day: d.getDate() }, (y, m, dd) => { if (!this.pv || !this.pv.edit) return; this.pv.edit.day = new Date(y, m, dd).getTime(); this.render(); }); return; }
+		if (t === 'save' && v.edit && v.edit.run) {
+			if (this.clock) { this.clock.nt = v.edit.note.trim(); this.put(RS_CLOCK_KEY); }
+			v.edit = null; this.render(); return;
+		}
 		if (t === 'save' && v.edit) {
 			const n = rsFormTimes(v.edit), s = v.edit.g && this.rows.get(v.edit.g), note = v.edit.note.trim();
 			if (!n || (v.edit.g && !s)) { v.edit.bad = true; this.render(); return; }
@@ -3176,7 +3472,7 @@ class RsTime {
 			this.closeAsk(); this.last = Date.now();
 			if (!this.clock) return;
 			if (a === 'keep') { this.clock.a = Date.now(); this.put(RS_CLOCK_KEY); return; }
-			const saved = this.pause(end || Date.now());
+			const saved = this.pause(end || Date.now(), '', a === 'set');
 			if (a === 'set' && saved) { const w = window.innerWidth / 2 - 180; this.open(saved.k, saved.pg, { left: w, right: w, top: 120, bottom: 120 }); if (this.pv.j) this.pv.j = null; this.beginEdit(saved); }
 		});
 	}
@@ -3936,6 +4232,7 @@ class Plugin extends AppPlugin {
 			if (!this.timeCmds) this.timeCmds = [
 				this.rsCmd({ label: 'Supertask: Start or Pause Clock', icon: 'ti-stopwatch', onSelected: () => this.time.key() }),
 				this.rsCmd({ label: 'Supertask: Track as Project', icon: 'ti-stopwatch', onSelected: () => this.time.track() }),
+				this.rsCmd({ label: 'Supertask: Time Report', icon: 'ti-stopwatch', onSelected: () => this.time.report() }),
 			];
 		} else {
 			this.time.stop();
@@ -4681,6 +4978,7 @@ class Plugin extends AppPlugin {
 					+ row('Ask If It Is Still Running', 'For the day you forget to stop it.', '<button type="button" class="rs-set-pick rs-tm-ask"><span class="rs-set-pick-label">' + ask[1] + '</span><span class="ti ti-chevron-down"></span></button>')
 					+ '</div></div><div class="rs-set-group">' + cap('Projects') + '<div class="rs-set-box">'
 					+ row('Track as Project', 'Open a page or a collection and run Supertask: Track as Project from the command palette. Run it again to stop.', '')
+					+ row('Time Report', 'Click a project\'s chip, or run Supertask: Time Report for all projects.', '')
 					+ '</div></div><div class="rs-set-group">' + cap('Where It Is Saved') + '<div class="rs-set-box">'
 					+ row('Time Log', 'One row per session: task, project, start, end and note.', '<button type="button" class="rs-set-btn rs-tm-log">Open' + ico('ti-arrow-up-right') + '</button>')
 					+ '</div></div>'));

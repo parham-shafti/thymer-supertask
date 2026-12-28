@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const src = fs.readFileSync(path.join(import.meta.dirname, 'plugin.js'), 'utf8');
 const block = src.slice(src.indexOf('// <<<TIME (pure)'), src.indexOf('// >>>TIME (pure)'));
-const T = new Function(block + '\nreturn { rsDur, rsDurClock, rsDurHours, rsDurParse, rsTimeParse, rsTimeTotals, rsTimeTree, rsFormFill, rsFormTimes, rsTableClip };')();
+const T = new Function(block + '\nreturn { rsDur, rsDurClock, rsDurHours, rsDurParse, rsTimeParse, rsTimeTotals, rsTimeTree, rsFormFill, rsFormTimes, rsTableClip, rsSpan, rsSpanStep, rsSpanLabel, rsSpanBars, rsAxis };')();
 let bad = 0;
 const eq = (name, got, want) => { const g = JSON.stringify(got), w = JSON.stringify(want); if (g !== w) bad++; console.log((g === w ? 'PASS ' : 'FAIL ') + name + (g === w ? '' : '\n   got  ' + g + '\n   want ' + w)); };
 const M = 60000, H = 60 * M;
@@ -25,6 +25,18 @@ for (const [t, w] of [
 	['23:30 to 00:15', { s: at(28, 23, 30), e: at(29, 0, 15) }],
 	['', null], ['home', null], ['10 to 11', null], ['1h whenever', null], ['0m', null], ['30h', null], ['25:00 to 26:00', null],
 ]) eq('rsTimeParse "' + t + '"', T.rsTimeParse(t, now, dayOf), w);
+// the report's period
+const d0 = (y, m, d) => new Date(y, m, d).getTime();
+eq('week from Monday', T.rsSpan('week', at(27, 15, 0)), [d0(2026, 11, 21), d0(2026, 11, 28)]); eq('month', T.rsSpan('month', at(28, 9, 0)), [d0(2026, 11, 1), d0(2027, 0, 1)]);
+eq('month forward', T.rsSpanStep('month', d0(2026, 0, 31), 1), d0(2026, 1, 1)); eq('week back', T.rsSpanStep('week', d0(2027, 0, 1), -1), d0(2026, 11, 25)); eq('year back', T.rsSpanStep('year', at(28, 9, 0), -1), d0(2025, 0, 1));
+for (const [u, a, w] of [['week', d0(2026, 11, 23), '21 to 27 Dec 2026'], ['week', d0(2026, 11, 30), '28 Dec to 3 Jan 2027'], ['month', d0(2026, 11, 3), 'December 2026'], ['year', d0(2026, 11, 3), '2026'], ['all', 0, 'All Time']]) eq('label ' + w, T.rsSpanLabel(u, a), w);
+const ses = [{ day: d0(2026, 11, 28), ms: 85 * M }, { day: d0(2026, 11, 28), ms: 24 * M }, { day: d0(2026, 11, 1), ms: 120 * M }];
+const mb = T.rsSpanBars(ses, 'month', at(5, 0, 0)); eq('month has every day', mb.length, 31); eq('a day adds up', [mb[27].ms, mb[27].tip, mb[27].label], [109 * M, 'Mon 28 Dec', '28']);
+eq('clock change keeps the days', T.rsSpanBars([{ day: d0(2026, 9, 26), ms: H }], 'month', d0(2026, 9, 3)).map((x) => x.ms).indexOf(H), 25);
+eq('week names', T.rsSpanBars(ses, 'week', at(28, 0, 0)).map((x) => x.label).join(), 'Mon,Tue,Wed,Thu,Fri,Sat,Sun'); eq('year by month', T.rsSpanBars(ses, 'year', at(5, 0, 0)).map((x) => x.ms)[11], 229 * M);
+eq('all, by month', T.rsSpanBars(ses.concat({ day: d0(2026, 9, 2), ms: H }), 'all', 0).map((x) => x.tip), ['October 2026', 'November 2026', 'December 2026']);
+eq('all, by year', T.rsSpanBars(ses.concat({ day: d0(2023, 9, 2), ms: H }), 'all', 0).map((x) => x.ms), [H, 0, 0, 229 * M]);
+eq('axis', [M, 109 * M, 150 * M, 9 * H].map((x) => { const a = T.rsAxis(x); return [a.step / M, a.top / M]; }), [[5, 5], [30, 120], [60, 180], [240, 720]]);
 const list = [{ k: 'copy', name: 'Copy', ms: 106 }, { k: 'home', name: 'Home', ms: 109, up: ['copy'], upNames: ['Copy'] }, { k: 'about', name: 'About', ms: 150, up: ['copy'] }, { k: 'gal', name: 'Gallery', ms: 300 }, { k: 'deep', name: 'Deep', ms: 1, up: ['home', 'copy'] }];
 const tot = T.rsTimeTotals(list);
 eq('parent adds sub-tasks', tot.all.get('copy'), 366); eq('own stays own', tot.own.get('copy'), 106); eq('two levels', tot.all.get('home'), 110);
