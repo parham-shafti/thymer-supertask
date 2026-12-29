@@ -863,6 +863,14 @@ html.is-dark {
 .rs-set-row-title.rs-due-coll { display: flex; align-items: center; gap: 8px; }
 .rs-settings .rs-due-coll .ti { font-size: 15px; opacity: .8; }
 .rs-set-row-sub { font-size: 12px; line-height: 1.45; color: var(--rs-fg2); margin-top: 2px; }
+.rs-cel-pic { flex: none; width: 64px; height: 48px; }
+.rs-cel-pic svg { overflow: hidden !important; }
+.rs-cel-dim .rs-cel-pic, .rs-cel-dim .rs-set-row-title, .rs-cel-dim .rs-set-row-sub { opacity: .5; }
+.rs-cel-pic .rs-ca-mouth, .rs-cel-pic .rs-ca-flame, .rs-party .rs-ca-mouth, .rs-party .rs-ca-flame { transform: scale(0); }
+.rs-party { position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; pointer-events: none; contain: strict; }
+.rs-party * { pointer-events: none; }
+.rs-party-stage { position: absolute; left: 0; top: 0; overflow: visible; }
+.rs-party-host { position: absolute; left: -190px; top: -150px; width: 380px; height: 300px; will-change: transform; }
 .rs-set-note { margin: 0; font-size: 12px; line-height: 1.55; color: var(--rs-fg3); }
 .rs-set-note.is-warn { color: var(--rs-warn); }
 .rs-set-note.is-pad { padding: 12px 14px; }
@@ -2091,6 +2099,419 @@ const rsDay0 = (ms) => { const d = new Date(ms); return new Date(d.getFullYear()
 function rsDayLabel(ms) {
 	const d = new Date(ms), day = d.getDate() + ' ' + RS_MON[d.getMonth()], y = d.getFullYear();
 	return y === new Date().getFullYear() ? RS_WDAY[d.getDay()] + ' ' + day : day + ' ' + y;
+}
+
+/* Dragonfly: a dragonfly that is in fact a small dragon. Flies a loop, sneezes a flame of petals, startles itself, leaves.
+ * Plain data + WAAPI, no library. Every moving part is a <g class="a-…"> drawn around its own joint at 0,0. */
+const RS_DRAGON = (() => {
+	const C = { body: '#2fb3a1', dark: '#1d8a7d', deep: '#0f4f4a', lite: '#74d8c6', belly: '#ffe3a6', bellyD: '#f6c56f', coral: '#ff7d6b', coralD: '#e4574a', pink: '#ffb3a4', ink: '#12302f', white: '#fffdf6' };
+	const g = (cls, x, y, inner) => `<g transform="translate(${x} ${y})"><g class="${cls}">${inner}</g></g>`;
+	const leaf = (len, w, fill, mid) => `<path d="M0 0C${len * .2} ${-w} ${len * .7} ${-w} ${len} 0C${len * .7} ${w} ${len * .2} ${w} 0 0Z" fill="${fill}"/>` + (mid ? `<path d="M${len * .12} 0H${len * .8}" stroke="${mid}" stroke-width="1.6" stroke-linecap="round" fill="none"/>` : '');
+	const at = (x, y, r, s) => `<g transform="translate(${x} ${y}) rotate(${r})">${s}</g>`;
+
+	/* a wing, hinge at 0,0, tip to the right */
+	const wing = (L, f, id) => { const k = L / 150; const p = (n) => (n * k).toFixed(1);
+		return `<path d="M0 0C${p(18)} ${p(-24)} ${p(78)} ${p(-40)} ${p(122)} ${p(-30)}C${p(150)} ${p(-23)} ${p(156)} ${p(-4)} ${p(138)} ${p(6)}C${p(108)} ${p(20)} ${p(38)} ${p(16)} 0 0Z" fill="url(#${id})"/>
+<path d="M${p(6)} ${p(-3)}C${p(50)} ${p(-17)} ${p(95)} ${p(-21)} ${p(134)} ${p(-15)}M${p(40)} ${p(-13)}C${p(60)} ${p(-3)} ${p(84)} ${p(4)} ${p(108)} ${p(7)}M${p(74)} ${p(-19)}C${p(92)} ${p(-9)} ${p(112)} ${p(-5)} ${p(132)} ${p(-3)}" fill="none" stroke="${f}" stroke-width="${(2.2 * k).toFixed(1)}" stroke-linecap="round" opacity=".75"/>
+<path d="M${p(112)} ${p(-29)}L${p(130)} ${p(-24)}" stroke="${C.coralD}" stroke-width="${p(7)}" stroke-linecap="round"/>`; };
+
+	/* tail: nested beads, so a wave travels down it */
+	const SEG = [[30, 21], [28, 18], [26, 15.5], [24, 13], [22, 11], [20, 9]];
+	const tail = (i) => { if (i === SEG.length) return g('rs-ca-tip', -14, 0, at(0, 0, 180, leaf(46, 19, C.coral, C.coralD)) + at(-4, 3, 215, leaf(26, 9, C.coralD)) + at(-4, -3, 145, leaf(26, 9, C.coralD)));
+		const [l, r] = SEG[i];
+		return g('rs-ca-t' + i, i ? -SEG[i - 1][0] * .8 : 0, 0, tail(i + 1) + at(-l * .5, -r * .8, -118, leaf(r * 1.1, r * .44, C.bellyD)) +
+			`<ellipse cx="${-l * .42}" cy="0" rx="${l * .72}" ry="${r}" fill="${i % 2 ? C.dark : C.body}"/><path d="M${-l * .95} ${r * .42}Q${-l * .42} ${r * 1.25} ${l * .1} ${r * .42}Q${-l * .42} ${r * .72} ${-l * .95} ${r * .42}Z" fill="${C.belly}" opacity=".9"/>`); };
+
+	const limb = (x, y, cls, c, s = 1) => g(cls, x, y, `<g transform="scale(${s})"><path d="M0 0C10 4 16 12 14 22" stroke="${c}" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M9 27C12 21 22 20 26 26" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none"/></g>`);
+
+	const eye = (x, y, r) => `<g transform="translate(${x} ${y})"><g class="rs-ca-open"><circle r="${r}" fill="${C.white}"/><g class="rs-ca-look"><circle cx="${r * .2}" cy="${r * .06}" r="${r * .7}" fill="${C.ink}"/><path d="M${-r * .32} ${r * .34}A${r * .6} ${r * .6} 0 0 0 ${r * .72} ${r * .34}Q${r * .2} ${r * .62} ${-r * .32} ${r * .34}Z" fill="#ffb648"/><circle cx="${r * .44}" cy="${-r * .24}" r="${r * .24}" fill="#fff"/><circle cx="${-r * .14}" cy="${-r * .02}" r="${r * .1}" fill="#fff" opacity=".85"/></g></g>
+<g class="rs-ca-shut" opacity="0"><path d="M${-r * .7} ${-r * .5}L${r * .45} ${r * .02}L${-r * .7} ${r * .54}" fill="none" stroke="${C.ink}" stroke-width="${r * .28}" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
+
+	const head = `
+${at(4, -66, -138, leaf(38, 9, C.bellyD) )}${at(24, -74, -112, leaf(40, 9.5, C.belly, C.bellyD))}
+${at(-14, -50, -168, leaf(32, 12, C.belly, C.bellyD))}${at(-20, -30, 176, leaf(30, 11, C.bellyD))}${at(-18, -10, 158, leaf(26, 10, C.belly, C.bellyD))}
+<g transform="translate(24 -8)"><g class="rs-ca-mouth" style="transform:scale(0)"><path d="M0 -8L64 -14L58 22L10 16Z" fill="#7c2231"/><path d="M14 12Q34 -4 54 12L48 22L16 18Z" fill="${C.coral}"/></g><g class="rs-ca-jaw"><path d="M-14 -8C-4 14 34 18 58 2C62 -4 58 -10 52 -10Z" fill="${C.dark}"/><path d="M4 7C20 14 38 12 53 2" stroke="${C.belly}" stroke-width="5" stroke-linecap="round" fill="none"/></g></g>
+<circle cx="57" cy="-56" r="18" fill="#3fc7b3"/>
+<path d="M-22 -32C-24 -66 4 -82 32 -76C52 -72 62 -60 66 -46C84 -47 95 -36 93 -22C91 -8 74 -1 50 0C14 4 -20 -2 -22 -32Z" fill="url(@hd)"/>
+<path d="M-8 -58C0 -72 20 -78 36 -71C20 -72 6 -66 -8 -58Z" fill="${C.lite}"/>
+<path d="M66 -45C80 -45 89 -38 90 -28C82 -36 74 -38 66 -39Z" fill="${C.lite}"/>
+<ellipse cx="82" cy="-30" rx="3.2" ry="4.2" fill="${C.deep}" transform="rotate(20 82 -30)"/><ellipse cx="70" cy="-32" rx="2.8" ry="3.8" fill="${C.deep}" transform="rotate(20 70 -32)"/>
+<ellipse cx="14" cy="-18" rx="11" ry="7" fill="#f79a86" opacity=".85"/>
+<g class="rs-ca-smile"><path d="M42 -11C56 -5 74 -8 84 -16" stroke="${C.deep}" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M58 -8l4 8l5 -9z" fill="${C.white}"/></g>
+${eye(57, -54, 13.5)}${eye(25, -45, 19)}
+<g class="rs-ca-brow"><path d="M9 -69Q22 -76 37 -68" stroke="${C.deep}" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M50 -76Q59 -79 67 -71" stroke="${C.deep}" stroke-width="3.6" stroke-linecap="round" fill="none"/></g>`;
+
+	const flame = `<g class="rs-ca-flame" opacity="0">${at(0, 0, -16, leaf(150, 26, '#ff9a5a'))}${at(0, 0, 15, leaf(158, 26, C.coral))}${at(0, 0, -2, leaf(190, 34, C.coral))}${at(0, 0, 6, leaf(140, 24, '#ffc857'))}${at(0, 0, -5, leaf(104, 17, '#fff0b8'))}</g>`;
+
+	const petal = (i) => { const c = [C.coral, '#ffc857', C.pink, '#ff9a5a', C.belly][i % 5]; const s = 13 + (i * 7) % 11; return `<g class="rs-ca-p" data-i="${i}" opacity="0"><path d="M0 0C${s * .2} ${-s * .8} ${s * 1.1} ${-s * .9} ${s * 1.5} ${-s * .18}Q${s * 1.25} 0 ${s * 1.5} ${s * .2}C${s * 1.1} ${s * .9} ${s * .2} ${s * .8} 0 0Z" fill="${c}"/></g>`; };
+	const N = 40;
+
+	const svg = (id = 'd') => paint(id);
+	function paint(id) { return  `<svg class="df" viewBox="-190 -150 380 300" width="380" height="300" style="overflow:visible;display:block" role="img" aria-label="Dragonfly, a small dragon with dragonfly wings">
+<defs><linearGradient id="${id}wn" x1="0" x2="1"><stop offset="0" stop-color="${C.coral}" stop-opacity=".95"/><stop offset="1" stop-color="${C.pink}" stop-opacity=".8"/></linearGradient><linearGradient id="${id}wf" x1="0" x2="1"><stop offset="0" stop-color="${C.coralD}" stop-opacity=".8"/><stop offset="1" stop-color="${C.coral}" stop-opacity=".55"/></linearGradient>
+<linearGradient id="${id}hd" x1=".3" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#3fc7b3"/><stop offset=".55" stop-color="${C.body}"/><stop offset="1" stop-color="#219585"/></linearGradient>
+<linearGradient id="${id}ch" x1=".2" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#219585"/><stop offset=".4" stop-color="${C.body}"/><stop offset="1" stop-color="#259d8d"/></linearGradient>
+<clipPath id="${id}be"><path d="M50 -4C48 24 14 44 -18 40C2 34 16 14 22 -10C30 -22 46 -20 50 -4Z"/></clipPath></defs>
+<g class="rs-ca-rig">
+${g('rs-ca-wf1', 6, -30, at(0, 0, -72, wing(138, C.pink, id + 'wf')))}${g('rs-ca-wf2', -8, -26, at(0, 0, -118, wing(118, C.pink, id + 'wf')))}
+${limb(26, 14, 'rs-ca-arm2', C.dark, .85)}${limb(-10, 28, 'rs-ca-leg2', C.dark, .9)}
+${g('rs-ca-tail', -30, 14, tail(0))}
+<g class="rs-ca-chest"><path d="M-46 12C-50 -20 -16 -46 18 -44C44 -42 56 -18 48 8C40 36 6 46 -20 40C-36 36 -45 28 -46 12Z" fill="url(@ch)"/><path d="M50 -4C48 24 14 44 -18 40C2 34 16 14 22 -10C30 -22 46 -20 50 -4Z" fill="${C.belly}"/><path d="M24 -4Q38 0 49 2M18 10Q32 15 44 16M8 24Q20 29 32 28" stroke="${C.bellyD}" stroke-width="3.4" stroke-linecap="round" fill="none" clip-path="url(@be)"/></g>
+${g('rs-ca-wn2', -14, -26, at(0, 0, -146, wing(126, '#fff', id + 'wn')))}${g('rs-ca-wn1', 0, -32, at(0, 0, -104, wing(150, '#fff', id + 'wn')))}
+${limb(20, 20, 'rs-ca-arm1', C.body)}${limb(-20, 32, 'rs-ca-leg1', C.body, 1.05)}
+${g('rs-ca-head', 24, -30, head + `<g transform="translate(92 -4)">${flame}</g>`)}
+</g></svg>`.replaceAll('@', '#' + id); }
+
+	const css = `.df .rs-ca-mouth,.df .rs-ca-flame{transform:scale(0)}`;
+
+	/* ---- the animation: tracks of [ms, value]. Position is sampled from a real path. ---- */
+	const T = { loop0: 620, loop1: 1500, hover: 1850, sneeze: 2300, calm: 2950, off: 3150, end: 3700 };
+	const eIO = (t) => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t), eO = (t) => 1 - Math.pow(1 - t, 3), eI = (t) => t * t * t, cl = (t) => Math.max(0, Math.min(1, t));
+	const place = (ms, W, H) => {
+		const R = Math.min(150, H * .22), cx = W * .46, cy = H * .5, yb = cy + R, hx = W * .56, hy = cy + R * .35;
+		if (ms <= T.loop0) { const u = ms / T.loop0; return [-260 + (cx + 260) * u, yb + 60 * (1 - u) * (1 - u), -10 * (1 - u) * 1.2]; }
+		if (ms <= T.loop1) { const u = (ms - T.loop0) / (T.loop1 - T.loop0); const a = 2 * Math.PI * (u + .06 * Math.sin(2 * Math.PI * u)); return [cx + R * Math.sin(a), cy + R * Math.cos(a), -a * 180 / Math.PI]; }
+		if (ms <= T.hover) { const u = eO((ms - T.loop1) / (T.hover - T.loop1)); return [cx + (hx - cx) * u, yb + (hy - yb) * u, -360 - 6 * Math.sin(Math.PI * u)]; }
+		const bob = Math.sin((ms - T.hover) / 150) * 3;
+		if (ms <= T.sneeze) { const u = eIO((ms - T.hover) / (T.sneeze - T.hover)); return [hx - 26 * u, hy - 10 * u + bob, -360 - 12 * u]; }
+		if (ms <= T.calm) { const u = eO((ms - T.sneeze) / 420 > 1 ? 1 : (ms - T.sneeze) / 420), k = (ms - T.sneeze) / (T.calm - T.sneeze); return [hx - 26 - 130 * u, hy - 10 - 34 * u + bob, -360 - 12 + 20 * Math.exp(-k * 14) - 14 * Math.sin(Math.PI * cl(k * 1.4)) + 12 * k]; }
+		const x0 = hx - 156, y0 = hy - 44; if (ms <= T.off) { const u = eIO((ms - T.calm) / (T.off - T.calm)); return [x0 - 30 * u, y0 + 14 * u + bob * (1 - u), -360 + 8 * u]; }
+		const u = eI(cl((ms - T.off) / (T.end - T.off))); return [x0 - 30 + (W + 300 - x0) * u, y0 + 14 - (H * .55) * u, -360 + 8 - 36 * cl(u * 4)];
+	};
+	const kf = (list, f, ease) => list.map(([t, ...v]) => ({ offset: t / T.end, transform: f(...v), easing: ease || 'ease-in-out' }));
+	const rot = (r) => `rotate(${r}deg)`, sc = (x, y = x) => `scale(${x},${y})`;
+
+	/* host = the element that holds the svg; returns every Animation so the caller can cancel or scrub */
+	const play = (host, petals, W, H, size) => {
+		const out = [], q = (c) => host.querySelectorAll('.' + c), o = { duration: T.end, fill: 'both' };
+		const an = (c, k, x) => q(c).forEach((e) => out.push(e.animate(k, Object.assign({}, o, x))));
+		const pts = []; for (let i = 0; i <= 148; i++) { const [x, y, r] = place(T.end * i / 148, W, H); pts.push({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${size})` }); }
+		out.push(host.animate(pts, { duration: T.end, fill: 'both', easing: 'linear' }));
+		/* wings: fast, the hind pair half a beat behind */
+		const beat = (c, a, b, d, dl) => q(c).forEach((e) => out.push(e.animate([{ transform: `rotate(${a}deg) scale(1,1)` }, { transform: `rotate(${b}deg) scale(.96,.5)` }], { duration: d, delay: -dl, iterations: Math.ceil(T.end / d) + 2, direction: 'alternate', easing: 'ease-in-out' })));
+		beat('rs-ca-wn1', -10, 24, 74, 0); beat('rs-ca-wn2', 14, -20, 74, 74); beat('rs-ca-wf1', -10, 22, 74, 20); beat('rs-ca-wf2', 14, -18, 74, 94);
+		/* tail wave */
+		for (let i = 0; i < SEG.length; i++) q('rs-ca-t' + i).forEach((e) => { const k = []; for (let j = 0; j <= 74; j++) { const ms = T.end * j / 74; const amp = 5 + i * 1.7, lp = ms > T.loop0 - 100 && ms < T.loop1 ? 9 : 0; let r = Math.sin(ms / 125 - i * .75) * amp + 6 - lp;
+			const s = (ms - T.sneeze) / 1000; if (s > -.42 && s <= 0) r += 14 * (1 + s / .42) ; if (s > 0 && s < .7) r += -26 * Math.exp(-s * 5) * Math.cos(s * 16 - i * .5); k.push({ transform: rot(r.toFixed(2)) }); } out.push(e.animate(k, Object.assign({ easing: 'linear' }, o))); });
+		const s = T.sneeze;
+		an('rs-ca-tip', kf([[0, 0], [s - 420, 0], [s, 18], [s + 90, -34], [s + 420, 16], [s + 700, 0], [T.end, 0]], rot));
+		an('rs-ca-head', kf([[0, 4], [T.loop1, 6], [T.hover, 0], [s - 330, -14], [s - 230, -10], [s - 40, -30], [s + 60, 24], [s + 260, 10], [s + 420, -12], [T.calm - 60, -8], [T.off, 6], [T.end, 0]], rot));
+		an('rs-ca-chest', kf([[0, 1, 1], [T.hover, 1, 1], [s - 330, 1.07, 1.05], [s - 230, 1.05, 1.03], [s - 30, 1.18, 1.14], [s + 70, .9, .94], [s + 300, 1.04, 1.03], [s + 500, 1, 1], [T.end, 1, 1]], sc));
+		an('rs-ca-jaw', kf([[0, 0], [T.hover, 0], [s - 330, 10], [s - 230, 8], [s - 40, 16], [s + 50, 30], [s + 230, 28], [s + 330, 9], [T.calm - 40, 8], [T.off, 0], [T.end, 0]], rot));
+		an('rs-ca-mouth', kf([[0, 1, 0], [T.hover, 1, 0], [s - 330, 1, .35], [s - 40, 1, .6], [s + 50, 1, 1.05], [s + 230, 1, 1], [s + 330, .8, .45], [T.calm - 40, .8, .4], [T.off, 1, 0], [T.end, 1, 0]], sc));
+		const steps = (c, l) => an(c, l.map(([t, v]) => ({ offset: t / T.end, opacity: v, easing: 'step-end' })));
+		const shut = [[0, 0], [s - 250, 1], [s + 300, 0], [T.calm - 190, 1], [T.calm - 110, 0], [T.end, 0]];
+		steps('rs-ca-shut', shut); steps('rs-ca-open', shut.map(([t, v]) => [t, 1 - v])); steps('rs-ca-smile', [[0, 1], [T.hover + 60, 0], [T.off - 60, 1], [T.end, 1]]);
+		an('rs-ca-open', kf([[0, 1], [s + 299, 1], [s + 300, 1.24], [s + 420, 1.14], [T.calm - 190, 1.14], [T.calm, 1], [T.end, 1]], sc));
+		an('rs-ca-look', kf([[0, 1], [s + 299, 1], [s + 300, .5], [T.calm - 100, .58], [T.off, 1], [T.end, 1]], sc));
+		an('rs-ca-brow', kf([[0, 0, 0], [T.hover, 0, 0], [s - 100, 0, -5], [s, 0, 7], [s + 290, 0, 7], [s + 300, 0, -4], [T.calm, 0, -3], [T.off, 0, 0], [T.end, 0, 0]], (x, y) => `translate(${x}px,${y}px)`));
+		for (const c of ['rs-ca-arm1', 'rs-ca-arm2']) an(c, kf([[0, 34], [T.loop1, 40], [T.hover, 0], [s - 30, -40], [s + 90, 46], [s + 420, -62], [T.calm, -54], [T.off, 20], [T.end, 60]], rot));
+		for (const c of ['rs-ca-leg1', 'rs-ca-leg2']) an(c, kf([[0, 50], [T.loop1, 54], [T.hover, 14], [s - 30, 34], [s + 90, -36], [s + 420, 26], [T.calm, 14], [T.off, 40], [T.end, 64]], rot));
+		an('rs-ca-flame', [{ offset: 0, transform: 'scale(0)', opacity: 0 }, { offset: (s + 19) / T.end, transform: 'scale(0)', opacity: 0 }, { offset: (s + 20) / T.end, transform: 'scale(.1)', opacity: 1, easing: 'cubic-bezier(.1,.8,.3,1)' }, { offset: (s + 170) / T.end, transform: 'scale(1.08,1)', opacity: 1, easing: 'ease-in' }, { offset: (s + 280) / T.end, transform: 'translate(80px,0) scale(.9,.2)', opacity: 0 }, { offset: 1, transform: 'scale(0)', opacity: 0 }]);
+		/* petals live on the stage, not on the dragon: they stay behind and fall */
+		const [mx, my] = place(s + 40, W, H); const ox = mx + 112 * size, oy = my - 20 * size;
+		petals.querySelectorAll('.rs-ca-p').forEach((e) => { const i = +e.dataset.i, r = (n) => { const v = Math.sin((i + 1) * n) * 43758.5453; return v - Math.floor(v); };
+			const ang = (r(12.98) - .5) * 1.25 - .06, sp = (150 + 400 * r(78.23)) * size, fall = (70 + 150 * r(39.42)) * size, sw = (14 + 26 * r(11.13)) * size, spin = (r(5.7) - .5) * 900, life = 1000 + 480 * r(9.31), d = s + 25 + 170 * r(3.77), k = [];
+			for (let j = 0; j <= 24; j++) { const u = j / 24, f = 1 - Math.pow(1 - u, 3.2); k.push({ transform: `translate(${(ox + Math.cos(ang) * sp * f + Math.sin(u * 7 + i) * sw * u).toFixed(1)}px,${(oy + Math.sin(ang) * sp * f + fall * u * u).toFixed(1)}px) rotate(${(spin * u).toFixed(0)}deg) scale(${(size * (u < .08 ? u / .08 : 1) * 1.15).toFixed(3)},${(size * 1.15 * (.45 + .55 * Math.abs(Math.cos(u * 6 + i)))).toFixed(3)})`, opacity: u < .02 ? 0 : u > .72 ? (1 - u) / .28 : 1 }); }
+			out.push(e.animate(k, { duration: life, delay: d, fill: 'both', easing: 'linear' })); });
+		return out;
+	};
+	return { C, svg, css, play, place, T, petals: () => Array.from({ length: N }, (_, i) => petal(i)).join('') };
+})();
+
+/* Star Mole, Earwing, Meadowhog, Rocket Snail. Same rules as dragonfly.js: SVG groups drawn around their own joint, moved with WAAPI.
+ * Each: { svg(id), stage(), play(host, stage, W, H, size), end }. Origin 0,0 of a ground figure is the ground under it. */
+const RS_CREATURES = (() => {
+	const INK = '#12302f', WHITE = '#fffdf6', GOLD = '#ffc857', CREAM = '#ffe3a6', CREAMD = '#f6c56f', CORAL = '#ff7d6b', CORALD = '#e4574a', PINK = '#ffb3a4', LEAF = '#4fb977', LEAFD = '#2f8f63';
+	const g = (cls, x, y, inner) => `<g transform="translate(${x} ${y})"><g class="${cls}">${inner}</g></g>`;
+	const at = (x, y, r, s) => `<g transform="translate(${x} ${y}) rotate(${r})">${s}</g>`;
+	const leaf = (len, w, fill, mid) => `<path d="M0 0C${len * .2} ${-w} ${len * .7} ${-w} ${len} 0C${len * .7} ${w} ${len * .2} ${w} 0 0Z" fill="${fill}"/>` + (mid ? `<path d="M${len * .12} 0H${len * .8}" stroke="${mid}" stroke-width="1.6" stroke-linecap="round" fill="none"/>` : '');
+	const line = (d, c, w) => `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+	const el = (x, y, rx, ry, f, x2 = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${x2}/>`;
+	const star = (R, r, f, w) => { let d = ''; for (let i = 0; i < 10; i++) { const a = Math.PI * i / 5 - Math.PI / 2, q = i % 2 ? r : R; d += (i ? 'L' : 'M') + (Math.cos(a) * q).toFixed(1) + ' ' + (Math.sin(a) * q).toFixed(1); } return `<path d="${d}Z" fill="${f}" stroke="${f}" stroke-width="${w}" stroke-linejoin="round"/>`; };
+	const spark = (s, f) => `<path d="M0 ${-s}Q${s * .16} ${-s * .16} ${s} 0Q${s * .16} ${s * .16} 0 ${s}Q${-s * .16} ${s * .16} ${-s} 0Q${-s * .16} ${-s * .16} 0 ${-s}Z" fill="${f}"/>`;
+	const eye = (x, y, r, flip) => `<g transform="translate(${x} ${y})"><g class="rs-ca-open"><circle r="${r}" fill="${WHITE}"/><g class="rs-ca-look"><circle cx="${r * .16}" cy="${r * .06}" r="${r * .7}" fill="${INK}"/><path d="M${-r * .36} ${r * .34}A${r * .6} ${r * .6} 0 0 0 ${r * .68} ${r * .34}Q${r * .16} ${r * .62} ${-r * .36} ${r * .34}Z" fill="#ffb648"/><circle cx="${r * .4}" cy="${-r * .24}" r="${r * .24}" fill="#fff"/><circle cx="${-r * .18}" cy="${-r * .02}" r="${r * .1}" fill="#fff" opacity=".85"/></g></g>
+<g class="rs-ca-shut" opacity="0"><g transform="scale(${flip ? -1 : 1} 1)">${line(`M${-r * .6} ${-r * .5}L${r * .5} 0L${-r * .6} ${r * .5}`, INK, r * .28)}</g></g><g class="rs-ca-joy" opacity="0">${line(`M${-r * .72} ${r * .22}Q0 ${-r * .8} ${r * .72} ${r * .22}`, INK, r * .28)}</g>
+<g class="rs-ca-diz" opacity="0"><circle r="${r}" fill="${WHITE}"/><g class="rs-ca-spin">${line(`M0 0C${r * .3} ${-r * .3} ${r * .5} ${r * .1} ${r * .2} ${r * .34}C${-r * .2} ${r * .6} ${-r * .66} ${r * .2} ${-r * .5} ${-r * .24}C${-r * .3} ${-r * .8} ${r * .5} ${-r * .76} ${r * .74} ${-r * .2}`, INK, r * .17)}</g></g></g>`;
+	const flower = (r, kind) => { const c = [[WHITE, GOLD], [CORAL, '#7c2231'], ['#a78bea', GOLD], [GOLD, '#e48a2a'], [PINK, CORALD]][kind % 5], n = kind % 5 === 1 ? 5 : 7; let s = ''; for (let i = 0; i < n; i++) s += `<ellipse cx="${(r * .62).toFixed(1)}" cy="0" rx="${(r * .46).toFixed(1)}" ry="${(r * (n === 5 ? .42 : .27)).toFixed(1)}" fill="${c[0]}" transform="rotate(${(360 / n * i).toFixed(0)})"/>`; return s + `<circle r="${(r * .3).toFixed(1)}" fill="${c[1]}"/>`; };
+	const grad = (id, a, b, c, v = [.3, 0, .5, 1]) => `<linearGradient id="@${id}" x1="${v[0]}" y1="${v[1]}" x2="${v[2]}" y2="${v[3]}"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+	const wrap = (id, label, defs, inner) => `<svg viewBox="-190 -150 380 300" width="380" height="300" style="overflow:visible;display:block" role="img" aria-label="${label}"><defs>${defs}</defs>${inner}</svg>`.replaceAll('id="@', `id="${id}`).replaceAll('url(@', `url(#${id}`);
+	const parts = (n, f) => Array.from({ length: n }, (_, i) => `<g class="rs-ca-p" data-i="${i}" opacity="0">${f(i)}</g>`).join('');
+
+	const rnd = (i, n) => { const v = Math.sin((i + 1) * n) * 43758.5453; return v - Math.floor(v); };
+	const cl = (t) => Math.max(0, Math.min(1, t)), eO = (t) => 1 - Math.pow(1 - cl(t), 3), eI = (t) => Math.pow(cl(t), 3), eIO = (t) => { t = cl(t); return t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); };
+	const rot = (r) => `rotate(${r}deg)`, sc = (x, y = x) => `scale(${x},${y})`, mv = (x, y, r = 0, s = 1) => `translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
+	const rig = (host, end) => { const out = [], q = (c) => typeof c === 'string' ? [...host.querySelectorAll('.' + c)] : [c], o = { duration: end, fill: 'both' };
+		return { out, q, an: (c, k, x) => q(c).forEach((e) => out.push(e.animate(k, Object.assign({}, o, x)))),
+			tr: (c, l, f, ease) => q(c).forEach((e) => out.push(e.animate(l.map(([t, ...v]) => ({ offset: t / end, transform: f(...v), easing: ease || 'ease-in-out' })), o))),
+			sm: (c, f, n = 120) => q(c).forEach((e) => { const k = []; for (let i = 0; i <= n; i++) k.push({ transform: f(end * i / n) }); out.push(e.animate(k, Object.assign({ easing: 'linear' }, o))); }),
+			st: (c, l) => q(c).forEach((e) => out.push(e.animate(l.map(([t, v]) => ({ offset: t / end, opacity: v, easing: 'step-end' })), o))),
+			/* faces: [ms, 'open'|'shut'|'joy'|'diz'] */
+			face(l) { for (const s of ['open', 'shut', 'joy', 'diz']) this.st('rs-ca-' + s, l.concat([[end, l[l.length - 1][1]]]).map(([t, v]) => [t, v === s ? 1 : 0])); },
+			fly(e, p) { const k = []; for (let j = 0; j <= 24; j++) { const u = j / 24, f = 1 - Math.pow(1 - u, 3); k.push({ transform: `translate(${(p.x + Math.cos(p.a) * p.v * f + Math.sin(u * 7 + p.i) * (p.sway || 0) * u).toFixed(1)}px,${(p.y + Math.sin(p.a) * p.v * f + p.fall * u * u).toFixed(1)}px) rotate(${((p.spin || 0) * u).toFixed(0)}deg) scale(${(p.s * (u < .08 ? u / .08 : p.shrink ? 1 - u * p.shrink : 1)).toFixed(3)})`, opacity: u < .02 ? 0 : u > .7 ? (1 - u) / .3 : 1 }); } out.push(e.animate(k, { duration: p.life, delay: p.d, fill: 'both', easing: 'linear' })); } }; };
+
+	/* ---------- Star Mole ---------- */
+	const mole = (() => {
+		const V = '#7d5fc0', VD = '#5b4396', VL = '#a58be0', PAW = '#ffa7a1', PAWD = '#e8807d', SOIL = '#8d5d47', SOILD = '#6c4435', end = 3000;
+		const paw = (f) => `<g transform="scale(${f} 1)"><path d="M4 8C22 6 40 22 40 50" stroke="${VD}" stroke-width="30" stroke-linecap="round" fill="none"/><path d="M-24 -10C-26 -30 -8 -34 6 -28C22 -24 26 -4 20 10C12 24 -14 22 -22 8C-26 2 -24 -4 -24 -10Z" fill="${PAW}"/>${[-22, -9, 4, 16].map((x, i) => `<path d="M${x - 5} ${-22 - (i === 1 || i === 2 ? 5 : 0)}L${x + 1} ${-42 - (i === 1 || i === 2 ? 6 : 0)}L${x + 7} ${-20 - (i === 1 || i === 2 ? 5 : 0)}Z" fill="${CREAM}" stroke="${CREAM}" stroke-width="3" stroke-linejoin="round"/>`).join('')}${line('M-12 -4C-4 4 6 4 12 -2', PAWD, 3)}</g>`;
+		const svg = (id = 'm') => wrap(id, 'Star Mole, a mole whose nose is a glowing star', grad('b', VL, V, VD) + `<radialGradient id="@g"><stop offset="0" stop-color="#fff3bf" stop-opacity=".95"/><stop offset=".35" stop-color="${GOLD}" stop-opacity=".55"/><stop offset="1" stop-color="${GOLD}" stop-opacity="0"/></radialGradient>` + grad('s', '#a87358', SOIL, SOILD, [0, 0, 0, 1]), `
+<g class="rs-ca-rig"><g transform="translate(0 -86)"><g class="rs-ca-halo" style="transform:scale(0)"><circle r="120" fill="url(@g)"/></g></g>${g('rs-ca-sprout', 0, -156, line('M0 6C-2 -8 2 -18 0 -26', LEAFD, 5) + at(0, -24, -28, leaf(34, 11, LEAF, LEAFD)) + at(0, -22, -150, leaf(28, 10, '#74d08f', LEAFD)))}
+${el(-56, -134, 15, 15, VD)}${el(56, -134, 15, 15, VD)}
+<path d="M-86 60C-92 -70 -70 -160 0 -162C70 -160 92 -70 86 60Z" fill="url(@b)"/><path d="M-46 -138C-30 -154 -8 -158 12 -155C-10 -152 -30 -144 -46 -138Z" fill="#c3afef"/>
+<path d="M-50 60C-54 0 -36 -34 0 -34C36 -34 54 0 50 60Z" fill="${CREAM}"/>${line('M-22 -14Q0 -8 22 -14', CREAMD, 3.4)}
+<g class="rs-ca-face">${el(0, -78, 48, 33, '#d9c8f6')}<g transform="translate(0 -86)"><g class="rs-ca-glow" style="transform:scale(.42)"><circle r="120" fill="url(@g)"/></g></g>${el(-54, -88, 11, 7, '#f79a86', 'opacity=".85"')}${el(54, -88, 11, 7, '#f79a86', 'opacity=".85"')}
+<g class="rs-ca-smile">${line('M-22 -60Q0 -44 22 -60', '#3b2a68', 3.6)}<path d="M-7 -53h14v8q-7 5 -14 0z" fill="${WHITE}"/></g><g class="rs-ca-oh" opacity="0">${el(0, -54, 9, 8, '#7c2231')}</g>
+${eye(-27, -118, 15, false)}${eye(27, -118, 15, true)}
+<g class="rs-ca-brow">${line('M-42 -138Q-28 -146 -14 -140', '#3b2a68', 4)}${line('M14 -140Q28 -146 42 -138', '#3b2a68', 4)}</g>
+<g transform="translate(0 -86)"><g class="rs-ca-nose">${star(23, 11.5, '#f3a93b', 9)}<g transform="translate(0 -2)">${star(21, 10.5, '#ffd967', 7)}</g>${el(-6, -9, 5, 3.4, '#fff6cf', 'transform="rotate(-30 -6 -9)"')}</g></g></g>
+${g('rs-ca-pl', -92, -34, paw(-1))}${g('rs-ca-pr', 92, -34, paw(1))}</g>
+<g class="rs-ca-mound"><path d="M-172 40C-150 -8 -120 -14 -96 -12C-76 -30 -44 -20 -28 -18C-6 -32 26 -28 40 -17C66 -30 92 -22 104 -11C134 -14 156 0 172 40Z" fill="url(@s)"/>${el(-70, 6, 12, 6, SOILD)}${el(30, -2, 14, 6, SOILD)}${el(100, 10, 9, 5, SOILD)}${at(-128, -6, -70, leaf(24, 7, LEAF))}${at(-124, -6, -110, leaf(20, 6, LEAFD))}${at(136, -4, -66, leaf(22, 7, LEAFD))}${at(132, -4, -104, leaf(24, 7, LEAF))}</g>`);
+		const stage = () => parts(34, (i) => i < 16 ? `<path d="M-${8 + i % 5} 2L-4 -${7 + i % 4}L${7 + i % 3} -5L${8 + i % 4} 5L0 9Z" fill="${i % 2 ? SOIL : SOILD}" stroke="${i % 2 ? SOIL : SOILD}" stroke-width="4" stroke-linejoin="round"/>` : i % 2 ? star(9 + i % 4, 4.6, i % 4 === 1 ? GOLD : '#fff0b8', 3.5) : spark(11 + i % 5, i % 4 ? GOLD : '#fff0b8'));
+		const play = (host, pt, W, H, size) => { const r = rig(host, end), x = W * .6, y = H + 4;
+			r.an(host, [{ transform: `translate(${x}px,${y}px) scale(${size})` }, { transform: `translate(${x}px,${y}px) scale(${size})` }]);
+			r.tr('rs-ca-mound', [[0, 1, 0], [160, .9, .5], [320, 1.05, 1.15], [460, 1, 1], [2560, 1, 1], [2640, 1.06, 1.1], [2900, 1, 0], [end, 1, 0]], sc);
+			r.tr('rs-ca-rig', [[0, 0, 260, 1, 1], [250, 0, 250, 1, 1], [520, 0, -26, .94, 1.08], [680, 0, 8, 1.05, .95], [800, 0, 0, 1, 1], [1560, 0, 0, 1, 1], [1640, 0, 12, 1.05, .94], [1760, 0, 2, 1, 1], [2300, 0, 0, 1, 1], [2400, 0, -14, .97, 1.05], [2640, 0, 260, .95, 1.06], [end, 0, 260, 1, 1]], (a, b, c, d) => `translate(${a}px,${b}px) scale(${c},${d})`);
+			r.tr('rs-ca-face', [[0, 0, 0], [760, 0, 0], [880, -13, 0], [1080, -13, 0], [1200, 13, 0], [1360, 13, 0], [1460, 0, 2], [1580, 0, 4], [1680, 0, -8], [2280, 0, -6], [2380, 0, 0], [end, 0, 0]], (a, b) => mv(a, b));
+			/* looks left, looks right, then down at its own nose */
+			r.q('rs-ca-look').forEach((e, i) => r.tr(e, [[0, -1, 0], [760, -1, 0], [860, -5, 0], [1080, -5, 0], [1190, 3, 0], [1360, 3, 0], [1450, i ? -7 : 5, 5], [end, i ? -7 : 5, 5]], (a, b) => mv(a, b)));
+			r.face([[0, 'open'], [1580, 'shut'], [2330, 'joy']]); r.st('rs-ca-smile', [[0, 1], [1440, 0], [2300, 1], [end, 1]]); r.st('rs-ca-oh', [[0, 0], [1440, 1], [2300, 0], [end, 0]]);
+			r.tr('rs-ca-brow', [[0, 0], [1400, 0], [1470, -6], [1570, -7], [1620, 7], [2280, 7], [2340, -3], [end, -3]], (a) => mv(0, a));
+			r.tr('rs-ca-glow', [[0, .35], [700, .5], [1000, .42], [1300, .55], [1460, .6], [1640, .8], [2300, .5], [end, .4]], sc);
+			r.tr('rs-ca-halo', [[0, 0], [1400, 0], [1560, 1.1], [1640, 3.1], [1800, 2.2], [1950, 2.6], [2250, 2.2], [2420, 0], [end, 0]], sc);
+			r.tr('rs-ca-nose', [[0, 1, 0], [1440, 1, 0], [1560, 1.12, -10], [1640, 1.5, 16], [1800, 1.2, -6], [2300, 1, 0], [end, 1, 0]], (a, b) => `rotate(${b}deg) scale(${a})`);
+			for (const [c, f] of [['rs-ca-pl', -1], ['rs-ca-pr', 1]]) r.tr(c, [[0, 0, 0, 0], [480, 4 * f, -26, 10 * f], [680, 0, 6, 0], [1580, 0, 0, 0], [1720, -58 * f, -78, -34 * f], [2220, -58 * f, -76, -32 * f], [2340, 6 * f, -60, 24 * f], [2420, 2 * f, -50, 10 * f], [2560, 0, 0, 0], [end, 0, 0, 0]], (a, b, d) => mv(a, b, d));
+			r.sm('rs-ca-sprout', (t) => rot((Math.sin(t / 90) * (6 + 16 * Math.exp(-Math.pow((t - 640) / 200, 2)) + 14 * Math.exp(-Math.pow((t - 1700) / 180, 2)))).toFixed(1)));
+			pt.querySelectorAll('.rs-ca-p').forEach((e) => { const i = +e.dataset.i, up = i < 16, a = up ? -Math.PI / 2 + (rnd(i, 12.98) - .5) * 1.9 : Math.PI * 2 * (i - 16) / 18 + rnd(i, 3.1) * .3;
+				r.fly(e, { i, x: x + (up ? (rnd(i, 7.7) - .5) * 130 * size : 0), y: up ? H - 14 : H - 86 * size, a, v: (up ? 90 + 150 * rnd(i, 78.2) : 130 + 130 * rnd(i, 5.3)) * size, fall: (up ? 330 : 26) * size, spin: (rnd(i, 9.1) - .5) * 700, s: size, life: up ? 900 : 1050 + 400 * rnd(i, 2.2), d: up ? 170 + 210 * rnd(i, 4.4) : 1600 + 70 * rnd(i, 4.4), shrink: up ? 0 : .5 }); });
+			return r.out; };
+		return { svg, stage, play, end: 3300 };
+	})();
+
+	/* ---------- Earwing ---------- */
+	const hare = (() => {
+		const B = '#6f97e0', BD = '#4c72bd', BL = '#9dbcf3', end = 3300;
+		const ear = (c, inn, id) => `<path d="M9 2C24 -30 26 -92 5 -136C-10 -140 -22 -128 -24 -114Q-37 -110 -36 -91Q-48 -84 -43 -65Q-51 -53 -42 -38Q-40 -14 -10 3Z" fill="${c}"/><path d="M3 -14C11 -44 12 -90 2 -118C-9 -108 -14 -98 -15 -88Q-25 -80 -23 -66Q-31 -56 -25 -42C-20 -28 -10 -18 3 -14Z" fill="${inn}"/>${line('M-23 -112C-19 -106 -16 -100 -14 -94M-35 -89C-30 -84 -26 -78 -24 -72M-42 -63C-37 -58 -32 -52 -29 -46', id, 3)}`;
+		const hind = (c) => `${el(0, 6, 29, 27, c)}<path d="M-14 26C-8 34 2 36 12 38" stroke="${c}" stroke-width="18" stroke-linecap="round" fill="none"/>${el(18, 41, 27, 9.5, c)}`;
+		const fore = (c) => `<path d="M0 0C5 12 7 22 5 33" stroke="${c}" stroke-width="15" stroke-linecap="round" fill="none"/>${el(10, 38, 13, 8, c)}`;
+		const svg = (id = 'h') => wrap(id, 'Earwing, a hare that flies with its ears', grad('b', BL, B, BD) + grad('e', BL, B, B, [0, 0, 1, 0]), `<g class="rs-ca-rig">
+${g('rs-ca-leg2', -14, 12, hind(BD))}${g('rs-ca-arm2', 40, 14, fore(BD))}
+${g('rs-ca-tail', -52, -6, [[0, 0, 15], [-9, -6, 11], [-10, 6, 11], [2, -10, 10]].map(([x, y, r]) => el(x, y, r + 2.5, r + 2.5, '#b9cdf5')).join('') + [[0, 0, 15], [-9, -6, 11], [-10, 6, 11], [2, -10, 10]].map(([x, y, r]) => el(x, y, r, r, WHITE)).join(''))}
+<path d="M-54 4C-56 -30 -22 -42 14 -40C46 -38 58 -14 50 10C40 36 0 40 -24 37C-46 33 -54 22 -54 4Z" fill="url(@b)"/><path d="M52 -10C56 14 34 36 -4 38C14 26 24 8 26 -14C34 -24 48 -22 52 -10Z" fill="${CREAM}"/>
+${g('rs-ca-leg1', -28, 12, hind(B) + line('M-18 -8C-10 -18 6 -20 16 -12', BL, 4))}${g('rs-ca-arm1', 28, 18, fore(B))}
+${g('rs-ca-head', 38, -24, `<g transform="translate(20 -44)"><g class="rs-ca-ear2">${ear(BD, '#e58f8a', BD)}</g></g><g transform="translate(2 -42)"><g class="rs-ca-ear1">${ear('url(@e)', PINK, BL)}</g></g>
+<circle cx="45" cy="-34" r="14" fill="${BL}"/><path d="M-18 -20C-20 -52 8 -64 32 -55C48 -49 52 -38 58 -28C74 -24 76 -4 60 5C42 15 6 15 -8 3C-15 -4 -18 -12 -18 -20Z" fill="url(@b)"/><path d="M-8 -42C0 -54 18 -58 32 -53C16 -52 4 -48 -8 -42Z" fill="#c4d8fb"/>
+<path d="M34 6C34 -8 44 -18 60 -18C72 -14 72 -2 60 4C52 8 42 9 34 6Z" fill="${WHITE}"/>${el(66, -20, 6.5, 5, CORAL)}${el(3, -8, 10, 6.5, '#f79a86', 'opacity=".9"')}
+<path d="M51 4h13v11q-6.500 4 -13 0z" fill="${WHITE}" stroke="#b9cdf5" stroke-width="1.5"/>${line('M57.500 5v9', '#d8d2c4', 1.6)}${line('M42 -3Q52 6 64 -3', '#27437c', 3.2)}${line('M40 -4L20 0M42 1L24 8', WHITE, 1.8)}
+${eye(44, -34, 10.5)}${eye(18, -29, 15)}<g class="rs-ca-brow">${line('M5 -50Q18 -57 31 -50', '#27437c', 4)}${line('M38 -51Q46 -54 53 -48', '#27437c', 3.4)}</g>`)}</g>`);
+		const stage = () => parts(26, (i) => i < 14 ? at(0, 0, 0, leaf(15 + i % 6, 6, i % 2 ? LEAF : '#74d08f', LEAFD)) : `<path d="M0 0C6 -8 20 -9 30 -2C20 7 8 7 0 0Z" fill="${i % 2 ? BL : '#c4d8fb'}"/>${line('M2 0H24', B, 1.6)}`);
+		const play = (host, pt, W, H, size) => { const r = rig(host, end), gy = H - 62 * size, x1 = W * .13, x2 = W * .34, hx = W * .58, hy = H * .46, L = { a: 470, b: 560, c: 1110, d: 1230, up: 1850, off: 2600 };
+			const place = (t) => { if (t <= L.a) { const u = t / L.a; return [-170 + (x1 + 170) * u, gy - 150 * size * 4 * u * (1 - u), -14 + 28 * u]; } if (t <= L.b) return [x1, gy, 0];
+				if (t <= L.c) { const u = (t - L.b) / (L.c - L.b); return [x1 + (x2 - x1) * u, gy - 200 * size * 4 * u * (1 - u), -18 + 34 * u]; } if (t <= L.d) return [x2, gy, 0];
+				if (t <= L.up) { const u = eO((t - L.d) / (L.up - L.d)); return [x2 + (hx - x2) * u, gy + (hy - gy) * u, -34 * (1 - u) * Math.min(1, (t - L.d) / 60)]; }
+				const bob = Math.sin((t - L.up) / 125) * 11 * size * cl((t - L.up) / 150); if (t <= L.off) return [hx + 8 * Math.sin((t - L.up) / 260), hy + bob, 5 * Math.sin((t - L.up) / 260)];
+				const u = eI((t - L.off) / (end - L.off)); return [hx + (W + 260 - hx) * u, hy + bob * (1 - u) - H * .5 * u, -24 * cl(u * 5)]; };
+			r.sm(host, (t) => { const [x, y, a] = place(t); return `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a.toFixed(2)}deg) scale(${size})`; }, 150);
+			const dn = 'translate(0,22px) scale(1.14,.78)', nr = 'translate(0,0) scale(1,1)', up = 'translate(0,0) scale(.93,1.09)';
+			r.tr('rs-ca-rig', [[0, up], [L.a - 60, nr], [L.a + 25, dn], [L.b, up], [L.b + 200, nr], [L.c - 50, nr], [L.c + 45, dn], [L.d - 10, dn], [L.d + 40, up], [L.d + 340, nr], [end, nr]], (s) => s);
+			/* ears: trail in the hops, beat like wings from the third one */
+			const ears = (t, o) => { if (t < L.b) { const u = cl(t / L.a); return -70 + 34 * Math.sin(u * 3.1) + (t > L.a - 40 ? 60 * Math.sin((t - L.a + 40) / 130 * 1.5) : 0); } if (t < L.c) { const u = (t - L.b) / (L.c - L.b); return -48 - 52 * Math.sin(u * Math.PI * 4 + o); } if (t < L.d) return -118 + 40 * (t - L.c) / (L.d - L.c); const f = t < L.up ? 34 : t < L.off ? 40 : 30; return -52 - 56 * Math.sin((t - L.d) / f + o); };
+			r.sm('rs-ca-ear1', (t) => rot(ears(t, 0).toFixed(1)), 330); r.sm('rs-ca-ear2', (t) => rot((ears(t, .5) + 14).toFixed(1)), 330);
+			for (const [c, k] of [['rs-ca-leg1', 0], ['rs-ca-leg2', 8]]) r.tr(c, [[0, 52 - k], [230, 20], [L.a - 30, -22 + k], [L.a + 30, 0], [L.b, 0], [L.b + 50, 62 - k], [L.b + 330, 20], [L.c - 30, -24 + k], [L.c + 40, 0], [L.d, 0], [L.d + 60, 70 - k], [L.up - 200, 40], [L.up, 8 + k], [L.up + 250, 22 - k], [L.up + 500, 6 + k], [L.off, 20], [L.off + 200, 60 - k], [end, 64 - k]], rot);
+			for (const [c, k] of [['rs-ca-arm1', 0], ['rs-ca-arm2', 10]]) r.tr(c, [[0, 40 - k], [230, -20], [L.a - 30, -46 + k], [L.a + 30, 0], [L.b, 0], [L.b + 60, 46 - k], [L.c - 60, -46 + k], [L.c + 40, 0], [L.d, 0], [L.d + 80, 50 - k], [L.up, -20 - k], [L.up + 160, -76 + k], [L.up + 320, -40 - k], [L.up + 480, -76 + k], [L.off, -30], [L.off + 200, -84 + k], [end, -88 + k]], rot);
+			r.tr('rs-ca-head', [[0, 6], [L.a, -4], [L.a + 40, 12], [L.b, 0], [L.c, -4], [L.c + 50, 16], [L.d, 4], [L.d + 60, 22], [L.up, 8], [L.up + 60, 20], [L.up + 330, 22], [L.up + 430, -8], [L.off, -10], [end, 10]], rot);
+			r.tr('rs-ca-look', [[0, 0, 0, 1], [L.up - 40, 0, 0, 1], [L.up + 40, 1, 4, .62], [L.up + 370, 1, 4, .62], [L.up + 420, 0, 0, 1], [end, 0, 0, 1]], (a, b, s) => mv(a, b, 0, s)); r.tr('rs-ca-open', [[0, 1], [L.up - 20, 1], [L.up + 50, 1.26], [L.up + 370, 1.18], [L.up + 420, 1], [end, 1]], sc);
+			r.tr('rs-ca-brow', [[0, 0], [L.up - 20, 0], [L.up + 50, -7], [L.up + 380, -7], [L.up + 440, -2], [end, -2]], (a) => mv(0, a)); r.face([[0, 'open'], [L.a, 'shut'], [L.b, 'open'], [L.c, 'shut'], [L.d - 20, 'open'], [L.up + 420, 'joy'], [L.off + 60, 'open']]);
+			pt.querySelectorAll('.rs-ca-p').forEach((e) => { const i = +e.dataset.i; if (i < 14) { const k = i % 2; r.fly(e, { i, x: (k ? x2 : x1) + (rnd(i, 3.3) - .5) * 60 * size, y: H - 12, a: -Math.PI / 2 + (rnd(i, 12.9) - .5) * 2.5, v: (60 + 90 * rnd(i, 78.2)) * size, fall: 90 * size, spin: (rnd(i, 5.1) - .5) * 700, s: size, life: 750, d: (k ? L.d : L.b) - 40 + 40 * rnd(i, 2.1), sway: 8 }); return; }
+				const d = L.d + 120 + (i - 14) * 125, [px, py] = place(Math.min(d, end)); r.fly(e, { i, x: px - 30 * size, y: py - 60 * size, a: Math.PI * (.75 + .5 * rnd(i, 8.8)), v: (40 + 70 * rnd(i, 7.1)) * size, fall: (130 + 60 * rnd(i, 1.9)) * size, spin: (rnd(i, 5.1) - .5) * 300, s: size, life: 1200, d, sway: 26 * size }); });
+			return r.out; };
+		return { svg, stage, play, end: 3600 };
+	})();
+
+	/* ---------- Meadowhog ---------- */
+	const hog = (() => {
+		const F = '#eebb86', FD = '#d2935c', FL = '#fbdcb4', G1 = '#63c47f', G2 = '#3fa069', G3 = '#2a7a52', end = 3700, R = 68;
+		const ring = (r0, len, w, from, to, n, cols) => Array.from({ length: n }, (_, i) => { const a = from + (to - from) * i / (n - 1), q = a * Math.PI / 180; return at((Math.cos(q) * r0).toFixed(1), (Math.sin(q) * r0).toFixed(1), (a + (i % 3 - 1) * 9).toFixed(1), leaf(len + (i * 5) % 9, w, cols[i % cols.length])); }).join('');
+		const fl = (x, y, r, k, a = 0) => at(x, y, a, flower(r, k));
+		const svg = (id = 'g') => wrap(id, 'Meadowhog, a hedgehog with a flowering meadow on its back', grad('f', FL, F, FD) + grad('m', G1, G2, G3), `<g class="rs-ca-rig">
+<g class="rs-ca-hog">${g('rs-ca-f2', 46, -6, el(4, 2, 12, 7, FD))}${g('rs-ca-f4', -26, -6, el(4, 2, 12, 7, FD))}
+<g class="rs-ca-back" ><g transform="translate(-8 -60)">${ring(44, 36, 9, 128, 334, 19, [G3, G2])}${ring(36, 32, 9, 134, 328, 14, [G1, G2, '#7fd394'])}<circle r="52" fill="url(@m)"/>${ring(16, 25, 7, 140, 330, 8, [G1, '#7fd394'])}
+${fl(-34, -42, 15, 0)}${fl(4, -58, 17, 1, 20)}${fl(-58, -10, 13, 2)}${fl(-20, -14, 13, 3, 10)}${fl(20, -30, 12, 4)}${fl(-34, 18, 12, 1)}</g></g>
+<path d="M70 -74m-13 0a13 13 0 1 0 26 0a13 13 0 1 0 -26 0" fill="${FL}"/><path d="M14 -84C40 -96 66 -84 80 -62C92 -56 112 -50 113 -40C113 -28 94 -20 76 -14C62 -2 30 0 0 0L-38 0C-58 -2 -62 -18 -56 -30C-38 -22 -14 -22 2 -34C16 -46 10 -68 14 -84Z" fill="url(@f)"/>
+<g transform="translate(6 -38)">${[[10, -48, 196], [4, -30, 186], [0, -14, 170], [-12, 0, 150], [-30, 6, 135]].map(([x, y, a], i) => at(x, y, a, leaf(26, 8, i % 2 ? G1 : G2))).join('')}</g>
+${el(26, -72, 12, 13, FD)}${el(27, -71, 7, 8, '#f79a86')}${el(46, -32, 11, 7, '#f79a86', 'opacity=".85"')}
+<g class="rs-ca-smile">${line('M66 -23Q80 -14 95 -27', '#6b3d1f', 3.4)}</g>${el(111, -42, 8.5, 7.5, '#3a2430')}${el(108.500, -44.500, 2.6, 2, '#fff', 'opacity=".8"')}
+${eye(76, -62, 11)}${eye(51, -56, 16)}<g class="rs-ca-brow">${line('M38 -77Q51 -84 64 -77', '#6b3d1f', 4)}${line('M70 -80Q78 -83 86 -76', '#6b3d1f', 3.4)}</g>
+${g('rs-ca-f1', 30, -4, el(4, 2, 13, 7.5, F))}${g('rs-ca-f3', -42, -4, el(4, 2, 13, 7.5, F))}</g>
+<g class="rs-ca-ball" opacity="0"><g transform="translate(0 -70)"><g class="rs-ca-roll">${ring(42, 32, 10, 0, 345, 24, [G3, G2])}${ring(32, 28, 9, 8, 350, 18, [G1, G2, '#7fd394'])}<circle r="44" fill="url(@m)"/>${ring(12, 24, 7, 0, 330, 10, [G1, '#7fd394'])}${[0, 1, 2, 3, 4, 5, 6].map((i) => fl((Math.cos(i * .9) * 42).toFixed(1), (Math.sin(i * .9) * 42).toFixed(1), 14 + i % 3, i)).join('')}<path d="M-12 12C-6 -8 14 -8 20 8C16 22 -6 24 -12 12Z" fill="${F}"/>${el(18, 6, 6, 5, '#3a2430')}</g></g></g></g>`);
+		const stem = (i) => { const h = 34 + 46 * rnd(i, 6.1), b = (rnd(i, 2.7) - .5) * 26; return `<g class="rs-ca-f" data-i="${i}" opacity="0">${line(`M0 4Q${(b * .2).toFixed(1)} ${(-h * .5).toFixed(1)} ${b.toFixed(1)} ${(-h).toFixed(1)}`, i % 2 ? LEAFD : G2, 4.5)}${at((b * .3).toFixed(1), (-h * .35).toFixed(1), -28, leaf(20, 6, G1))}${at((b * .4).toFixed(1), (-h * .5).toFixed(1), -152, leaf(18, 6, G2))}<g transform="translate(${b.toFixed(1)} ${(-h).toFixed(1)})">${flower(13 + i % 4 * 2, i)}</g></g>`; };
+		const N = 17, stage = () => Array.from({ length: N }, (_, i) => stem(i)).join('') + parts(26, (i) => i % 3 ? `<path d="M0 0C3 -11 17 -12 22 -2Q18 0 22 3C16 12 3 11 0 0Z" fill="${[CORAL, WHITE, GOLD, '#a78bea', PINK][i % 5]}"/>` : leaf(20, 6, i % 2 ? G1 : G2));
+		const play = (host, pt, W, H, size) => { const r = rig(host, end), T = { stop: 1180, un: 1290, shake: 1880, calm: 2240, curl: 2620, go: 2700, out: 3300 }, sx = W * .6, x0 = -130 * size, gy = H - 2;
+			const X = (t) => t <= T.stop ? x0 + (sx - x0) * (1 - Math.pow(1 - t / T.stop, 1.7)) : t <= T.go ? sx : sx + (W + 170 * size - sx) * Math.pow(cl((t - T.go) / (T.out - T.go)), 1.9);
+			r.sm(host, (t) => `translate(${X(t).toFixed(1)}px,${(gy - (t < 1000 ? Math.abs(Math.sin(t / 118)) * 9 * (1 - t / 1000) : 0)).toFixed(1)}px) scale(${size})`, 150);
+			r.sm('rs-ca-roll', (t) => rot(((X(t) - sx) / (R * size) * 57.3).toFixed(1)), 200); r.st('rs-ca-ball', [[0, 1], [T.un - 60, 0], [T.curl + 40, 1], [end, 1]]); r.st('rs-ca-hog', [[0, 0], [T.un - 60, 1], [T.curl + 40, 0], [end, 0]]);
+			r.tr('rs-ca-rig', [[0, 1, 1], [T.stop - 40, 1, 1], [T.un - 60, .86, .9], [T.un + 60, 1.1, 1.12], [T.un + 180, .98, .97], [T.un + 280, 1, 1], [T.curl - 60, 1, 1], [T.curl + 30, .84, .86], [T.go, 1.08, 1.06], [T.go + 120, 1, 1], [end, 1, 1]], sc);
+			r.sm('rs-ca-hog', (t) => { const d = t > T.un && t < T.shake ? Math.sin((t - T.un) / 105) * 7 * (1 - (t - T.un) / (T.shake - T.un) * .5) : 0, s = t > T.shake && t < T.calm ? Math.sin((t - T.shake) / 17) * 5 : 0; return `translate(${s.toFixed(1)}px,0) rotate(${d.toFixed(1)}deg)`; }, 370);
+			r.sm('rs-ca-back', (t) => { const s = t > T.shake && t < T.calm + 60 ? Math.sin((t - T.shake) / 15) * 5 : 0; return `translate(${(-s).toFixed(1)}px,${(-Math.abs(s)).toFixed(1)}px)`; }, 370);
+			r.sm('rs-ca-spin', (t) => rot((-t * .9).toFixed(0)), 60); r.face([[0, 'open'], [T.un - 60, 'diz'], [T.shake, 'shut'], [T.calm, 'joy']]);
+			r.tr('rs-ca-brow', [[0, 0], [T.un, -6], [T.shake, -4], [T.shake + 30, 6], [T.calm, 6], [T.calm + 60, -3], [end, -3]], (a) => mv(0, a));
+			/* flowers come up where it rolled, and go down once it has left */
+			pt.querySelectorAll('.rs-ca-f').forEach((e) => { const i = +e.dataset.i, fx = W * (.03 + .93 * (i + .5) / N) + (rnd(i, 4.9) - .5) * 30; let t = 0; while (t < T.out && X(t) < fx + 34 * size) t += 10; const s = size * (.82 + .4 * rnd(i, 8.3)), p = (k) => `translate(${fx.toFixed(1)}px,${H}px) scale(${(s * k).toFixed(3)},${(s * k).toFixed(3)})`, D = 4200, L = 3500 + i * 22;
+				const near = Math.abs(fx - sx) < 105 * size; r.out.push(e.animate([{ offset: 0, transform: p(0), opacity: 0 }, { offset: t / D, transform: p(0), opacity: near ? 0 : 1, easing: 'cubic-bezier(.2,.9,.3,1)' }, { offset: (t + 190) / D, transform: p(1.22) + ' rotate(7deg)', opacity: near ? 0 : 1 }, { offset: (t + 330) / D, transform: p(.94) + ' rotate(-4deg)', opacity: near ? 0 : 1 }, { offset: (t + 450) / D, transform: p(1), opacity: near ? 0 : 1 }, { offset: L / D, transform: p(1), opacity: near ? 0 : 1, easing: 'ease-in' }, { offset: Math.min(1, (L + 240) / D), transform: p(0), opacity: near ? 0 : 1 }, { offset: 1, transform: p(0), opacity: 0 }], { duration: D, fill: 'both' })); });
+			pt.querySelectorAll('.rs-ca-p').forEach((e) => { const i = +e.dataset.i; r.fly(e, { i, x: sx + (-10 + (rnd(i, 3.7) - .5) * 80) * size, y: H - (70 + 40 * rnd(i, 6.6)) * size, a: -Math.PI / 2 + (rnd(i, 12.98) - .5) * 2.6, v: (110 + 170 * rnd(i, 78.2)) * size, fall: (120 + 90 * rnd(i, 2.9)) * size, spin: (rnd(i, 5.7) - .5) * 800, s: size, life: 1150 + 300 * rnd(i, 1.7), d: T.shake + 300 * rnd(i, 3.77), sway: 20 * size }); });
+			return r.out; };
+		return { svg, stage, play, end: 4200 };
+	})();
+
+	/* ---------- Rocket Snail ---------- */
+	const snail = (() => {
+		const Y = '#ffcf73', YD = '#eda944', YL = '#ffe6ae', TEAL = '#2fb3a1', TEALD = '#1d8a7d', end = 3000;
+		const stalk = (x, y, r, c) => line(`M0 6C${x * .1} ${y * .4} ${x * .6} ${y * .6} ${x} ${y}`, c, 11) + `<circle cx="${x}" cy="${y - 4}" r="${r + 4}" fill="${c}"/>` + eye(x, y - 5, r);
+		const svg = (id = 's') => wrap(id, 'Rocket Snail, the fastest snail in the world, in a helmet', grad('b', YL, Y, YD) + grad('s', '#ff9a86', CORAL, CORALD) + grad('h', '#74d8c6', TEAL, TEALD), `<g class="rs-ca-rig">
+<g transform="translate(-60 -52)"><g class="rs-ca-fire" style="transform:scale(0)">${at(0, 0, 180, leaf(92, 20, CORAL))}${at(0, 0, 170, leaf(70, 13, '#ff9a5a'))}${at(0, 0, 189, leaf(66, 12, GOLD))}${at(0, 0, 180, leaf(46, 9, '#fff0b8'))}</g></g>
+<g class="rs-ca-body"><path d="M-112 0C-92 -4 -72 -26 -30 -30C14 -34 38 -40 50 -66C58 -86 84 -92 100 -78C116 -62 110 -34 96 -14C88 -3 76 0 60 0Z" fill="url(@b)"/><path d="M-104 -1C-70 -10 20 -8 92 -9C86 -3 76 0 60 0L-104 0Z" fill="${YD}"/>${line('M58 -26Q74 -20 90 -28M54 -14Q72 -9 88 -15', YD, 3)}
+${el(72, -50, 10, 6.5, '#f79a86', 'opacity=".95"')}<g class="rs-ca-smile">${line('M84 -46Q96 -38 105 -50', '#7a4a12', 3.4)}</g><g class="rs-ca-grit" opacity="0"><path d="M80 -50Q94 -44 107 -54L104 -42Q92 -35 82 -40Z" fill="${WHITE}" stroke="#7a4a12" stroke-width="2.600" stroke-linejoin="round"/>${line('M90 -47L91 -38M99 -49L99 -39', '#7a4a12', 2)}</g></g>
+<g class="rs-ca-shell">${at(-62, -62, 180, `<path d="M-6 -17L16 -13V13L-6 17Z" fill="${TEALD}" stroke="${TEALD}" stroke-width="5" stroke-linejoin="round"/>${line('M12 -12V12', '#74d8c6', 4)}`)}${at(-46, -96, 208, leaf(44, 14, CREAMD, YD))}${at(-52, -34, 164, leaf(38, 12, CREAMD, YD))}
+<circle cx="-14" cy="-68" r="53" fill="url(@s)"/><path d="M-56 -92C-44 -112 -22 -120 2 -115C-20 -112 -40 -104 -56 -92Z" fill="#ffc2b4"/><g transform="translate(-14 -68)"><g class="rs-ca-coil">${line('M2 2C6 -6 -6 -12 -12 -3C-19 10 -4 22 10 17C30 9 28 -20 6 -28C-22 -37 -46 -8 -36 18C-28 38 -4 44 16 39', CREAM, 8)}</g></g></g>
+<g transform="translate(80 -78)"><g class="rs-ca-st2">${stalk(20, -46, 12, YD)}</g><g class="rs-ca-st1">${stalk(-10, -52, 15, Y)}</g></g>
+<g transform="translate(80 -78)"><g class="rs-ca-helm"><path d="M-34 6C-36 -22 -16 -34 4 -32C24 -30 34 -14 32 4C12 12 -14 13 -34 6Z" fill="url(@h)"/><path d="M-6 -32C-2 -20 -2 -4 -5 10L9 9C12 -6 10 -20 6 -32Z" fill="${CREAM}"/><path d="M-26 -14C-22 -22 -16 -26 -10 -27C-16 -22 -20 -16 -22 -10Z" fill="#c9f1e9"/>${line('M-36 7C-14 14 14 13 34 5', TEALD, 7)}${line('M-30 9C-32 24 -26 38 -14 48', TEALD, 4)}</g></g></g>`);
+		const stage = () => `<g class="rs-ca-rib" opacity="0"><path d="M0 -2C.06 -12 .8 -12 1 -5V4C.8 6 .06 8 0 -2Z" fill="${CORAL}" opacity=".85"/></g><g class="rs-ca-rib" opacity="0"><path d="M.01 -2C.08 -8 .8 -8 1 -3V2C.8 3 .08 4 .01 -2Z" fill="${GOLD}"/></g><g class="rs-ca-rib" opacity="0"><path d="M.02 -2C.1 -5 .8 -4 1 -2V1C.8 1 .1 1 .02 -2Z" fill="#fff6d6"/></g>` + parts(44, (i) => i < 10 ? `<circle r="${8 + i % 5 * 3}" fill="${i % 2 ? PINK : CREAM}"/>` : i % 3 ? spark(10 + i % 7 * 1.8, [GOLD, '#fff0b8', CORAL, '#74d8c6'][i % 4]) : star(7 + i % 4, 3.6, GOLD, 3));
+		const play = (host, pt, W, H, size) => { const r = rig(host, end), T = { halt: 820, helm: 1000, set: 1260, zoom: 1700, gone: 1900 }, x1 = W * .3, gy = H - 3;
+			const X = (t) => { if (t <= T.halt) { const u = t / T.halt; return x1 - 330 * size * (1 - u) + Math.sin(u * Math.PI * 6) * 7 * size; } if (t <= T.set) return x1; if (t <= T.zoom) return x1 - 44 * size * eIO((t - T.set) / 200) + Math.sin(t / 7) * 2.4 * cl((t - T.set) / 300); return x1 - 44 * size + (W + 620 * size - x1) * Math.pow(cl((t - T.zoom) / (T.gone - T.zoom)), 1.5); };
+			r.sm(host, (t) => `translate(${X(t).toFixed(1)}px,${gy}px) scale(${size})`, 300);
+			r.sm('rs-ca-rig', (t) => { if (t <= T.halt) { const s = Math.sin(t / T.halt * Math.PI * 6 + 1.2); return `scale(${(1 + .07 * s).toFixed(3)},${(1 - .05 * s).toFixed(3)})`; } if (t <= T.set) return 'scale(1,1)'; if (t <= T.zoom) { const u = eIO((t - T.set) / 220); return `skewX(${(12 * u).toFixed(1)}deg) scale(${(1 - .16 * u).toFixed(3)},${(1 + .02 * u).toFixed(3)})`; } const u = cl((t - T.zoom) / 70); return `skewX(${(12 - 34 * u).toFixed(1)}deg) scale(${(.84 + 1.5 * u).toFixed(3)},${(1.02 - .3 * u).toFixed(3)})`; }, 300);
+			r.tr('rs-ca-helm', [[0, 0, -760, -30], [T.halt - 20, 0, -760, -30], [T.helm, 0, 5, 6], [T.helm + 70, 0, -12, -5], [T.helm + 150, 0, 0, 0], [end, 0, 0, 0]], (a, b, d) => mv(a, b, d), 'ease-in'); r.st('rs-ca-helm', [[0, 0], [T.halt - 20, 1], [end, 1]]);
+			r.sm('rs-ca-st1', (t) => { const s = t < T.halt ? Math.sin(t / 95) * 9 : 0, hit = t > T.helm ? 24 * Math.exp(-(t - T.helm) / 90) * Math.cos((t - T.helm) / 26) : 0, b = t > T.set ? -30 * eIO((t - T.set) / 220) : 0; return rot((s + hit + b).toFixed(1)); }, 200); r.sm('rs-ca-st2', (t) => { const s = t < T.halt ? Math.sin(t / 95 + 1) * 9 : 0, hit = t > T.helm ? -22 * Math.exp(-(t - T.helm) / 90) * Math.cos((t - T.helm) / 26) : 0, b = t > T.set ? -26 * eIO((t - T.set) / 220) : 0; return rot((s + hit + b).toFixed(1)); }, 200);
+			r.tr('rs-ca-look', [[0, 0, 0, 1], [T.halt - 60, 0, 0, 1], [T.halt + 40, -3, -5, 1], [T.helm - 20, -2, -6, .9], [T.helm + 120, 0, 0, 1], [T.set, 1, 0, 1], [T.set + 160, 2, 0, .74], [end, 2, 0, .74]], (a, b, s) => mv(a, b, 0, s)); r.face([[0, 'open'], [T.helm - 10, 'shut'], [T.helm + 130, 'open']]);
+			r.st('rs-ca-smile', [[0, 1], [T.set, 0], [end, 0]]); r.st('rs-ca-grit', [[0, 0], [T.set, 1], [end, 1]]);
+			r.sm('rs-ca-shell', (t) => t > T.set ? `translate(${(Math.sin(t / 6) * 2.2 * cl((t - T.set) / 300)).toFixed(1)}px,${(Math.cos(t / 7) * 1.8 * cl((t - T.set) / 300)).toFixed(1)}px)` : 'translate(0px,0px)', 300); r.sm('rs-ca-coil', (t) => rot((t > T.set ? 900 * eI((t - T.set) / (T.zoom - T.set)) + (t > T.zoom ? (t - T.zoom) * 2.4 : 0) : 0).toFixed(0)), 200);
+			r.sm('rs-ca-fire', (t) => { const p = cl((t - T.set - 160) / 280); return t < T.set + 160 ? 'scale(0)' : `scale(${((t < T.zoom ? .75 * p : 1.7) * (1 + .22 * Math.sin(t / 11))).toFixed(2)},${((t < T.zoom ? .8 * p : 1.2) * (1 + .12 * Math.cos(t / 9))).toFixed(2)})`; }, 300);
+			const rx = x1 - 150 * size, D = 3500; pt.querySelectorAll('.rs-ca-rib').forEach((e, k) => { const p = (a, b) => `translate(${rx}px,${gy - 34 * size * 0 - 14}px) scale(${a},${b})`; r.out.push(e.animate([{ offset: 0, transform: p(0, size * 1.5), opacity: 0 }, { offset: (T.zoom + 10) / D, transform: p(0, size * 1.5), opacity: 0 }, { offset: (T.zoom + 20) / D, transform: p(20, size * 1.5), opacity: 1 }, { offset: (T.gone - 10) / D, transform: p(W - rx + 40, size * 1.5), opacity: 1 }, { offset: (2250 + k * 260) / D, transform: p(W - rx + 40, size * .9), opacity: 1 }, { offset: (2700 + k * 330) / D, transform: p(W - rx + 40, 0), opacity: 0 }, { offset: 1, transform: p(W - rx + 40, 0), opacity: 0 }], { duration: D, fill: 'both' })); });
+			pt.querySelectorAll('.rs-ca-p').forEach((e) => { const i = +e.dataset.i; if (i < 10) { r.fly(e, { i, x: x1 - (120 + 30 * rnd(i, 3.3)) * size, y: H - (18 + 40 * rnd(i, 7.1)) * size, a: Math.PI + (rnd(i, 5.5) - .3) * .9, v: (60 + 110 * rnd(i, 9.7)) * size, fall: -26 * size, s: size, life: 620, d: T.set + 260 + i * 42, shrink: -.5 }); return; }
+				const u = (i - 10) / 33; r.fly(e, { i, x: rx + (W - rx) * u, y: H - (16 + 30 * rnd(i, 4.1)) * size, a: -Math.PI / 2 + (rnd(i, 6.6) - .5) * 1.3, v: (30 + 120 * rnd(i, 7.9)) * size, fall: 40 * size, spin: (rnd(i, 5.7) - .5) * 260, s: size, life: 900 + 600 * rnd(i, 1.3), d: T.zoom + 30 + 190 * u + 90 * rnd(i, 3.1), shrink: .6 }); });
+			return r.out; };
+		return { svg, stage, play, end: 3500 };
+	})();
+	return { mole, hare, hog, snail };
+})();
+
+/* ---------- celebrations: a creature crosses the screen when a task is done ----------
+ * Drawn and approved on the canvas "Supertask Celebrations" (design/celebrations). The two modules above are those files with
+ * their class names prefixed; edit them there and splice again. */
+const RS_PARTY = [
+	{ k: 'dragonfly', name: 'Dragonfly', sub: 'Sneezes petals. Comes when the last sub-task is done.', box: '-215 -200 350 260', fig: RS_DRAGON, stage: () => RS_DRAGON.petals(), end: RS_DRAGON.T.end + 900, y: (H) => H * .5 },
+	{ k: 'mole', name: 'Star Mole', sub: 'Dazzled by its own nose.', box: '-180 -200 360 238', fig: RS_CREATURES.mole },
+	{ k: 'hare', name: 'Earwing', sub: 'Flies with its ears.', box: '-160 -215 340 285', fig: RS_CREATURES.hare, y: (H) => H * .5 },
+	{ k: 'hog', name: 'Meadowhog', sub: 'Leaves flowers behind.', box: '-115 -155 250 170', fig: RS_CREATURES.hog },
+	{ k: 'snail', name: 'Rocket Snail', sub: 'The fastest in the world.', box: '-125 -165 260 180', fig: RS_CREATURES.snail },
+];
+const RS_PARTY_MODES = [['off', 'Off'], ['some', 'Now and Then'], ['all', 'Every Task']];
+const RS_PARTY_ODDS = 5; /* Now and Then: one task in five, */
+const RS_PARTY_DRY = 9; /* and never more than nine in a row without one */
+
+/* Which creature, if any. Pure: `roll` and `pick` are 0..1. whole = the last sub-task of a task. */
+function rsPartyPick(mode, off, whole, dry, last, roll, pick) {
+	if (mode !== 'some' && mode !== 'all') return null;
+	const on = RS_PARTY.map((x) => x.k).filter((k) => (off || []).indexOf(k) < 0);
+	if (!on.length) return null;
+	if (whole && on.indexOf('dragonfly') >= 0) return 'dragonfly';
+	if (!whole && mode === 'some' && dry < RS_PARTY_DRY && roll >= 1 / RS_PARTY_ODDS) return null;
+	let pool = on.filter((k) => k !== 'dragonfly');
+	if (!pool.length) return whole ? on[0] : null;
+	if (pool.length > 1) pool = pool.filter((k) => k !== last);
+	return pool[Math.min(pool.length - 1, Math.floor(pick * pool.length))];
+}
+
+class RsParty {
+	constructor(p) { this.p = p; this.el = null; this.dry = 0; this.last = null; this.seen = new Map(); this.touched = 0; }
+	start() {
+		if (this.onInput) return;
+		this.onInput = () => { this.touched = Date.now(); };
+		window.addEventListener('pointerdown', this.onInput, { capture: true, passive: true });
+		window.addEventListener('keydown', this.onInput, { capture: true, passive: true });
+	}
+	stop() {
+		if (this.onInput) { window.removeEventListener('pointerdown', this.onInput, true); window.removeEventListener('keydown', this.onInput, true); }
+		this.onInput = null;
+		this.clear();
+	}
+	clear() {
+		clearTimeout(this.timer);
+		(this.anims || []).forEach((a) => { try { a.cancel(); } catch (e) {} });
+		this.anims = null;
+		if (this.el) this.el.remove();
+		this.el = null;
+	}
+
+	/* Was this the last open sub-task of a task? Cancelled counts as resolved, as in the progress bar. Groups made by
+	 * Supertask (Done and the others) are looked through in both directions. */
+	whole(guid) {
+		const st = this.p.time.state('L' + guid);
+		if (!st || st.parent_unknown || !st.parent || st.parent.children_unknown) return null;
+		let up = st.parent;
+		while (up && up.type !== 'task' && this.p.binKeyOf(up)) up = up.parent;
+		if (!up || up.type !== 'task') return false;
+		const open = (n) => (n.children || []).some((k) => k && !k.is_trashed && !k.is_deleted && !k.is_virtual && k.guid !== guid
+			&& (k.type === 'task' ? !(k.props && (k.props.done === 8 || k.props.done === 9)) : !!this.p.binKeyOf(k) && open(k)));
+		return !open(up);
+	}
+
+	/* The same for a line whose page is not open (a row in Timer or in a search): read the page's lines. */
+	async wholeFromPage(ev) {
+		const rec = await ev.getRecord(), pl = rec && await this.p.pageLines(rec.guid);
+		if (!pl) return false;
+		const raw = (x) => { try { return x._getItem ? x._getItem() : null; } catch (e) { return null; } };
+		const isBin = (w) => !!w && w.type !== 'task' && !!(w.mp && (w.mp.rs_sweep_bin || w.mp.rs_done_bin));
+		const upOf = (w) => (w && w.pguid && pl.byG.has(w.pguid) ? raw(pl.byG.get(w.pguid)) : null);
+		let up = upOf(raw(pl.byG.get(ev.lineItemGuid) || {}));
+		while (isBin(up)) up = upOf(up);
+		if (!up || up.type !== 'task') return false;
+		const kids = pl.all.map((x) => [x, raw(x)]).filter(([x, w]) => w && !rsGone(w) && x.guid !== ev.lineItemGuid);
+		const open = (g) => kids.some(([x, w]) => w.pguid === g && (w.type === 'task' ? ['done', 'canceled'].indexOf(x.getTaskStatus()) < 0 : isBin(w) && open(x.guid)));
+		return !open(up.guid);
+	}
+
+	/* key: 'L' + line guid or 'R' + page guid. Only for a person's own tick on this device: a plugin or a sync writing Done
+	 * has no key press or click just before it. */
+	async done(key, ev) {
+		if (this.p.partyMode === 'off') return;
+		const now = Date.now(), was = this.seen.get(key) || 0;
+		if (now - was < 4000 || now - this.touched > 3000 || document.hidden) return;
+		if (this.seen.size > 200) this.seen.clear();
+		this.seen.set(key, now);
+		let whole = false;
+		if (key[0] === 'L') {
+			whole = this.whole(key.slice(1));
+			if (whole === null) { try { whole = await this.wholeFromPage(ev); } catch (e) { whole = false; } }
+		}
+		const k = rsPartyPick(this.p.partyMode, this.p.partyOff, whole, this.dry, this.last, Math.random(), Math.random());
+		if (!k) { this.dry++; return; }
+		if (this.el) return;
+		this.dry = 0;
+		this.show(k);
+	}
+
+	show(k) {
+		const c = RS_PARTY.find((x) => x.k === k);
+		if (!c) return;
+		this.clear();
+		this.last = k;
+		const W = window.innerWidth, H = window.innerHeight, size = Math.max(.62, Math.min(1.5, W / 1100));
+		const el = document.createElement('div');
+		el.className = 'rs-party';
+		el.setAttribute('aria-hidden', 'true');
+		el.innerHTML = '<svg class="rs-party-stage" width="' + W + '" height="' + H + '">' + (c.stage ? c.stage() : c.fig.stage()) + '</svg><div class="rs-party-host">' + c.fig.svg('rsp') + '</div>';
+		document.body.appendChild(el);
+		this.el = el;
+		const host = el.lastChild;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			host.style.transform = 'translate(' + W * .6 + 'px,' + (c.y ? c.y(H) : H - 2) + 'px) scale(' + size + ')';
+			this.anims = [host.animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 2200, fill: 'both' })];
+			this.timer = setTimeout(() => this.clear(), 2300);
+			return;
+		}
+		this.anims = c.fig.play(host, el.firstChild, W, H, size);
+		this.timer = setTimeout(() => this.clear(), (c.end || c.fig.end) + 100);
+	}
 }
 
 class RsTime {
@@ -3712,6 +4133,10 @@ class Plugin extends AppPlugin {
 		this.timeAsk = 4;
 		this.timeLog = null;
 		this.time = new RsTime(this);
+		/* celebrations (RsParty): off until turned on in Settings */
+		this.partyMode = 'off';
+		this.partyOff = [];
+		this.party = new RsParty(this);
 		/* WHICH DATE A PAGE MOVES (his 2026-10-10 ask): one property NAME for
 		 * every collection, plus exceptions per collection ({guid: {f, l}},
 		 * field id and its label) for one that calls its date something else,
@@ -3757,6 +4182,7 @@ class Plugin extends AppPlugin {
 		 * own settings are in */
 		this.prefsLoad = this.loadPrefsFromConfig();
 		this.prefsLoad.then(() => this.timeSync());
+		this.party.start();
 		this.loadRuleStore();
 		this.sweepPending = new Set();
 		this.sweepArrival = new Map();
@@ -4066,6 +4492,7 @@ class Plugin extends AppPlugin {
 		try { if (window.__rsDateBox && window.__rsDateBox.owner === 'supertask') delete window.__rsDateBox; } catch (e) {}
 		try { if (window.__rsRecur && window.__rsRecur.owner === 'supertask') delete window.__rsRecur; } catch (e) {}
 		try { this.time.stop(); } catch (e) {}
+		try { this.party.stop(); } catch (e) {}
 		try { if (window.__rsTime && window.__rsTime.owner === 'supertask') delete window.__rsTime; } catch (e) {}
 		this.closeSettings();
 		this.closePicker();
@@ -4266,6 +4693,18 @@ class Plugin extends AppPlugin {
 
 	/* a page with the clock on it changed: done by the Checkboxes rule, or by
 	 * its repeat's Done When */
+	/* A page's tick is a write to its status property that lands on Done. Read from the write itself: a repeating page is back
+	 * to its open status a moment later. */
+	partyPage(ev, guid) {
+		let done = false;
+		const wrote = (id) => Object.prototype.hasOwnProperty.call(ev.properties, id);
+		const st = this.pcState(guid);
+		if (st && st.wire && wrote(st.wire.sp)) done = st.state === 'done';
+		const rule = this.pageRules && this.pageRules[guid];
+		if (!done && rule && rule.sp && rule.dv && wrote(rule.sp)) { try { done = this.pagePropValues(this.data.getRecord(guid).prop(rule.sp)).indexOf(rule.dv) >= 0; } catch (e) {} }
+		if (done) this.party.done('R' + guid);
+	}
+
 	async timePageDone(guid) {
 		let st = this.pcState(guid);
 		if (!st) { await tsbSleep(250); st = this.pcState(guid); }
@@ -4322,6 +4761,8 @@ class Plugin extends AppPlugin {
 		if (typeof p.timeStopDone === 'boolean') this.timeStopDone = p.timeStopDone;
 		if (typeof p.timeAsk === 'number') this.timeAsk = p.timeAsk;
 		if (typeof p.timeLog === 'string') this.timeLog = p.timeLog;
+		if (RS_PARTY_MODES.some((m) => m[0] === p.partyMode)) this.partyMode = p.partyMode;
+		if (Array.isArray(p.partyOff)) this.partyOff = p.partyOff.filter((k) => RS_PARTY.some((x) => x.k === k));
 		if (typeof p.dueName === 'string' && p.dueName.trim()) this.dueName = p.dueName.trim();
 		if (p.dueByColl && typeof p.dueByColl === 'object') this.dueByColl = p.dueByColl;
 		if (p.pageCheckCfg && typeof p.pageCheckCfg === 'object') this.pageCheckCfg = p.pageCheckCfg;
@@ -4408,7 +4849,7 @@ class Plugin extends AppPlugin {
 	 * reloads the plugin, so this is always the LAST thing an interaction does. */
 	async savePrefs() {
 		try { await this.prefsLoad; } catch (e) {}
-		const p = { ws: this.rsWorkspace(), rev: Date.now(), slots: this.tbSlots, globalBins: (this.globalBins || []).slice(), progress: !!this.progressGlobal, progressTodos: !!this.progressTodos, indentGroups: this.indentGroups !== false, timeOn: !!this.timeOn, timeStopDone: this.timeStopDone !== false, timeAsk: this.timeAsk, timeLog: this.timeLog || null, dueName: this.dueName || DUE_DATE_FIELD, dueByColl: this.dueByColl || {}, statusOrder: this.statusOrder || rsStatusOrder(STATUS_SHORTCUTS), pageCheckGlobalOn: !!this.pageCheckGlobalOn, pageCheckGlobal: this.pageCheckGlobal || null, pageCheckCfg: this.pageCheckCfg || {}, pageRules: this.pageRules || {}, pageDefaults: this.pageDefaults || {}, rulesInStore: !!this.rulesInStore };
+		const p = { ws: this.rsWorkspace(), rev: Date.now(), slots: this.tbSlots, globalBins: (this.globalBins || []).slice(), progress: !!this.progressGlobal, progressTodos: !!this.progressTodos, indentGroups: this.indentGroups !== false, timeOn: !!this.timeOn, timeStopDone: this.timeStopDone !== false, timeAsk: this.timeAsk, timeLog: this.timeLog || null, partyMode: this.partyMode, partyOff: this.partyOff.slice(), dueName: this.dueName || DUE_DATE_FIELD, dueByColl: this.dueByColl || {}, statusOrder: this.statusOrder || rsStatusOrder(STATUS_SHORTCUTS), pageCheckGlobalOn: !!this.pageCheckGlobalOn, pageCheckGlobal: this.pageCheckGlobal || null, pageCheckCfg: this.pageCheckCfg || {}, pageRules: this.pageRules || {}, pageDefaults: this.pageDefaults || {}, rulesInStore: !!this.rulesInStore };
 		this.prefsRev = p.rev;
 		try { if (this.prefsKey) localStorage.setItem(this.prefsKey, JSON.stringify(p)); } catch (e) {}
 		try {
@@ -5006,12 +5447,28 @@ class Plugin extends AppPlugin {
 					+ '</div></div>'));
 		};
 
+		const partyPane = () => {
+			const on = this.partyMode !== 'off';
+			return pane('Celebrations', 'A creature crosses the screen when you finish something.',
+				'<div class="rs-set-group"><div class="rs-set-box"><div class="rs-set-row has-pick"><div class="rs-set-row-text"><div class="rs-set-row-title">When a Task Is Done</div>'
+				+ '<div class="rs-set-row-sub">' + (this.partyMode === 'all' ? 'One comes every time.' : on ? 'One comes about every fifth task, and always when the last sub-task is done.' : 'No creatures.') + '</div></div>'
+				+ '<button type="button" class="rs-set-pick rs-cel-mode"><span class="rs-set-pick-label">' + RS_PARTY_MODES.find((m) => m[0] === this.partyMode)[1] + '</span><span class="ti ti-chevron-down"></span></button></div></div></div>'
+				+ '<div class="rs-set-group">' + cap('The Creatures') + '<div class="rs-set-box">'
+				+ RS_PARTY.map((c) => '<div class="rs-set-row' + (on && this.partyOff.indexOf(c.k) < 0 ? '' : ' rs-cel-dim') + '"><span class="rs-cel-pic" aria-hidden="true">'
+					+ c.fig.svg('rsc-' + c.k).replace('viewBox="-190 -150 380 300" width="380" height="300"', 'viewBox="' + c.box + '" preserveAspectRatio="xMidYMax meet" width="64" height="48"') + '</span>'
+					+ '<div class="rs-set-row-text"><div class="rs-set-row-title">' + c.name + '</div><div class="rs-set-row-sub">' + c.sub + '</div></div>'
+					+ '<button type="button" class="rs-set-btn rs-cel-play" data-k="' + c.k + '" aria-label="Play ' + c.name + '">' + ico('ti-player-play') + 'Play</button>'
+					+ (on ? sw('rs-cel-on" data-k="' + c.k, this.partyOff.indexOf(c.k) < 0, c.name) : '') + '</div>').join('')
+				+ '</div>' + note('They never block a click or a key, and make no sound.') + '</div>');
+		};
+
 		const NAV = [
 			['status', 'ti-checkbox', 'Tasks', 'Tasks'],
 			['pages', 'ti-file-text', 'Pages', 'Pages'],
 			['timeblocks', 'ti-hash', 'Timeblocks', 'Timeblocks'],
 			['progress', 'ti-percentage', 'Progress Bar', 'Progress'],
 			['time', 'ti-stopwatch', 'Time', 'Time'],
+			['party', 'ti-confetti', 'Celebrations', 'Celebrate'],
 		];
 		const render = () => {
 			const section = this.settingsSection || 'status';
@@ -5021,6 +5478,7 @@ class Plugin extends AppPlugin {
 			const body = section === 'timeblocks' ? timeblocksPane()
 				: section === 'progress' ? progressPane()
 				: section === 'time' ? timePane()
+				: section === 'party' ? partyPane()
 				: section === 'pages' ? pane('Pages', 'What Supertask does with pages, as opposed to lines: the date it moves, and a checkbox on page rows.', datesPane() + pagesPane())
 				: statusPane();
 			const live = dirty || this.pcChanged;
@@ -5041,6 +5499,9 @@ class Plugin extends AppPlugin {
 				+ (live ? 'Save' : 'Done') + '</button></div>';
 			const sc = panel.querySelector('.rs-set-content');
 			if (sc) sc.scrollTop = top;
+			/* on a phone the sections are one scrolling row: keep the open one in view */
+			const tab = panel.querySelector('.rs-set-nav .is-on');
+			if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - 16;
 			const inp = panel.querySelector('.rs-tb-tag');
 			if (inp) { inp.focus({ preventScroll: true }); inp.select(); }
 			else if (this.repMenu) { this.repMenu.remove(); this.repMenu = null; }
@@ -5113,6 +5574,12 @@ class Plugin extends AppPlugin {
 				this.refreshProgressStyle();
 				dirty = true;
 			}
+			if (cl && cl.contains('rs-cel-on')) {
+				const k = e.target.getAttribute('data-k');
+				this.partyOff = this.partyOff.filter((x) => x !== k).concat(e.target.checked ? [] : [k]);
+				dirty = true; render();
+				return;
+			}
 			if (cl && cl.contains('rs-tm-done')) { this.timeStopDone = !!e.target.checked; dirty = true; }
 			if (cl && cl.contains('rs-tm-on')) {
 				if (!e.target.checked) { this.timeOn = false; this.timeSync(); dirty = true; render(); return; }
@@ -5163,6 +5630,11 @@ class Plugin extends AppPlugin {
 			 * pickers anchor on the very button that was clicked */
 			if (t && t.classList.contains('rs-tm-ask')) {
 				this.pcMenu(t, RS_ASK_HOURS.map(([v, l]) => ({ v: String(v), label: l, icon: 'ti-clock' })), String(this.timeAsk), (v) => { this.timeAsk = +v; dirty = true; render(); }, { search: false, alignTo: t, width: 220 });
+				return;
+			}
+			if (t && t.classList.contains('rs-cel-play')) { this.party.show(t.getAttribute('data-k')); return; }
+			if (t && t.classList.contains('rs-cel-mode')) {
+				this.pcMenu(t, RS_PARTY_MODES.map(([v, l]) => ({ v, label: l, icon: 'ti-confetti' })), this.partyMode, (v) => { this.partyMode = v; dirty = true; render(); }, { search: false, alignTo: t, width: 220 });
 				return;
 			}
 			if (t && t.classList.contains('rs-tm-log')) { this.time.openLog(); this.closeSettings(); return; }
@@ -6529,6 +7001,7 @@ class Plugin extends AppPlugin {
 		if (this.onRuleStoreEvent(ev)) return;
 		const guid = ev && ev.recordGuid;
 		if (guid && this.time.running('R' + guid) && ev.source && ev.source.isLocal) this.timePageDone(guid);
+		if (guid && this.partyMode !== 'off' && ev.properties && ev.source && ev.source.isLocal) this.partyPage(ev, guid);
 		const rule = guid && this.pageRules && this.pageRules[guid];
 		if (!rule) return;
 		/* TRASHING a page retires its rule (his 2026-08-10 ask: the plugin
@@ -6956,6 +7429,7 @@ class Plugin extends AppPlugin {
 		} catch (e) {}
 		if ((ev.status === 'done' || ev.status === 'canceled') && ev.source && ev.source.isLocal) this.time.onDone('L' + ev.lineItemGuid);
 		if (ev.status !== 'done') return;
+		if (ev.source && ev.source.isLocal) this.party.done('L' + ev.lineItemGuid, ev);
 		const guid = ev.lineItemGuid;
 		if (!guid || this.recurBusy.has(guid)) return;
 		let li = null;
