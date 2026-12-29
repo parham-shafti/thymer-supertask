@@ -2394,7 +2394,7 @@ ${el(72, -50, 10, 6.5, '#f79a86', 'opacity=".95"')}<g class="rs-ca-smile">${line
 	return { mole, hare, hog, snail };
 })();
 
-/* ---------- celebrations: a creature crosses the screen when a task is done ----------
+/* ---------- Spirit Animals (his name for them; "celebrations" while designing): one crosses the screen when a task is done ----------
  * Drawn and approved on the canvas "Supertask Celebrations" (design/celebrations). The two modules above are those files with
  * their class names prefixed; edit them there and splice again. */
 const RS_PARTY = [
@@ -2408,13 +2408,16 @@ const RS_PARTY_MODES = [['off', 'Off'], ['some', 'Now and Then'], ['all', 'Every
 const RS_PARTY_ODDS = 3; /* Now and Then: one task in three, */
 const RS_PARTY_DRY = 3; /* and never more than three in a row without one (nine ticks brought none in his first try) */
 
-/* Which creature, if any. Pure: `roll` and `pick` are 0..1. whole = the last sub-task of a task. */
-function rsPartyPick(mode, off, whole, dry, last, roll, pick) {
+/* Which creature, if any. Pure: `roll` and `pick` are 0..1. kind: 'whole' = the last sub-task of a task, 'sub' = a sub-task
+ * with others still open, 'task' = anything else. Now and Then keeps quiet on the way to the last sub-task: otherwise one
+ * creature came for the third and the dragon right after it for the fourth (his find 2026-12-29). */
+function rsPartyPick(mode, off, kind, dry, last, roll, pick) {
+	const whole = kind === 'whole';
 	if (mode !== 'some' && mode !== 'all') return null;
 	const on = RS_PARTY.map((x) => x.k).filter((k) => (off || []).indexOf(k) < 0);
 	if (!on.length) return null;
 	if (whole && on.indexOf('dragonfly') >= 0) return 'dragonfly';
-	if (!whole && mode === 'some' && dry < RS_PARTY_DRY && roll >= 1 / RS_PARTY_ODDS) return null;
+	if (mode === 'some' && (kind === 'sub' || (kind === 'task' && dry < RS_PARTY_DRY && roll >= 1 / RS_PARTY_ODDS))) return null;
 	let pool = on.filter((k) => k !== 'dragonfly');
 	if (!pool.length) return whole ? on[0] : null;
 	if (pool.length > 1) pool = pool.filter((k) => k !== last);
@@ -2442,32 +2445,32 @@ class RsParty {
 		this.el = null;
 	}
 
-	/* Was this the last open sub-task of a task? Cancelled counts as resolved, as in the progress bar. Groups made by
+	/* What was ticked: { kind, up } for rsPartyPick, up = the parent task; null when the line is not loaded. Cancelled counts as resolved, as in the progress bar. Groups made by
 	 * Supertask (Done and the others) are looked through in both directions. */
-	whole(guid) {
+	kind(guid) {
 		const st = this.p.time.state('L' + guid);
 		if (!st || st.parent_unknown || !st.parent || st.parent.children_unknown) return null;
 		let up = st.parent;
 		while (up && up.type !== 'task' && this.p.binKeyOf(up)) up = up.parent;
-		if (!up || up.type !== 'task') return false;
+		if (!up || up.type !== 'task') return { kind: 'task' };
 		const open = (n) => (n.children || []).some((k) => k && !k.is_trashed && !k.is_deleted && !k.is_virtual && k.guid !== guid
 			&& (k.type === 'task' ? !(k.props && (k.props.done === 8 || k.props.done === 9)) : !!this.p.binKeyOf(k) && open(k)));
-		return !open(up);
+		return { kind: open(up) ? 'sub' : 'whole', up: up.guid };
 	}
 
 	/* The same for a line whose page is not open (a row in Timer or in a search): read the page's lines. */
-	async wholeFromPage(ev) {
+	async kindFromPage(ev) {
 		const rec = await ev.getRecord(), pl = rec && await this.p.pageLines(rec.guid);
-		if (!pl) return false;
+		if (!pl) return { kind: 'task' };
 		const raw = (x) => { try { return x._getItem ? x._getItem() : null; } catch (e) { return null; } };
 		const isBin = (w) => !!w && w.type !== 'task' && !!(w.mp && (w.mp.rs_sweep_bin || w.mp.rs_done_bin));
 		const upOf = (w) => (w && w.pguid && pl.byG.has(w.pguid) ? raw(pl.byG.get(w.pguid)) : null);
 		let up = upOf(raw(pl.byG.get(ev.lineItemGuid) || {}));
 		while (isBin(up)) up = upOf(up);
-		if (!up || up.type !== 'task') return false;
+		if (!up || up.type !== 'task') return { kind: 'task' };
 		const kids = pl.all.map((x) => [x, raw(x)]).filter(([x, w]) => w && !rsGone(w) && x.guid !== ev.lineItemGuid);
 		const open = (g) => kids.some(([x, w]) => w.pguid === g && (w.type === 'task' ? ['done', 'canceled'].indexOf(x.getTaskStatus()) < 0 : isBin(w) && open(x.guid)));
-		return !open(up.guid);
+		return { kind: open(up.guid) ? 'sub' : 'whole', up: up.guid };
 	}
 
 	/* key: 'L' + line guid or 'R' + page guid. Only for a person's own tick on this device: a plugin or a sync writing Done
@@ -2478,22 +2481,33 @@ class RsParty {
 		if (now - was < 4000 || now - this.touched > 3000 || document.hidden) return;
 		if (this.seen.size > 200) this.seen.clear();
 		this.seen.set(key, now);
-		let whole = false;
+		let it = { kind: 'task' };
 		if (key[0] === 'L') {
-			whole = this.whole(key.slice(1));
-			if (whole === null) { try { whole = await this.wholeFromPage(ev); } catch (e) { whole = false; } }
+			it = this.kind(key.slice(1));
+			if (!it) { try { it = await this.kindFromPage(ev); } catch (e) { it = { kind: 'task' }; } }
+			/* ticking the parent itself afterwards: its last sub-task was the celebration */
+			if (it.kind === 'task' && key.slice(1) === this.feted) it.kind = 'sub';
+			if (it.kind === 'whole') this.feted = it.up;
 		}
-		const k = rsPartyPick(this.p.partyMode, this.p.partyOff, whole, this.dry, this.last, Math.random(), Math.random());
-		if (!k) { this.dry++; return; }
-		if (this.el) return;
-		if (!whole) this.dry = 0; /* the dragon does not use up the others' turn */
+		const k = rsPartyPick(this.p.partyMode, this.p.partyOff, it.kind, this.dry, this.last, Math.random(), Math.random());
+		if (!k) { if (it.kind === 'task') this.dry++; return; }
+		/* one at a time, but a finished parent takes over from whoever is on */
+		if (this.el && it.kind !== 'whole') return;
+		if (it.kind === 'task') this.dry = 0;
 		this.show(k);
 	}
 
 	show(k) {
 		const c = RS_PARTY.find((x) => x.k === k);
 		if (!c) return;
-		this.clear();
+		if (this.el) { /* the one on screen fades instead of being cut off */
+			const old = this.el;
+			this.el = null;
+			clearTimeout(this.timer);
+			this.anims = null;
+			old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' });
+			setTimeout(() => old.remove(), 260);
+		}
 		this.last = k;
 		const W = window.innerWidth, H = window.innerHeight, size = Math.max(.62, Math.min(1.5, W / 1100));
 		const el = document.createElement('div');
@@ -4133,7 +4147,7 @@ class Plugin extends AppPlugin {
 		this.timeAsk = 4;
 		this.timeLog = null;
 		this.time = new RsTime(this);
-		/* celebrations (RsParty): off until turned on in Settings */
+		/* Spirit Animals (RsParty): off until turned on in Settings */
 		this.partyMode = 'off';
 		this.partyOff = [];
 		this.party = new RsParty(this);
@@ -5451,11 +5465,11 @@ class Plugin extends AppPlugin {
 
 		const partyPane = () => {
 			const on = this.partyMode !== 'off';
-			return pane('Celebrations', 'A creature crosses the screen when you finish a task or a page.',
+			return pane('Spirit Animals', 'One of them crosses the screen when you finish a task or a page.',
 				'<div class="rs-set-group"><div class="rs-set-box"><div class="rs-set-row has-pick"><div class="rs-set-row-text"><div class="rs-set-row-title">When a Task Is Done</div>'
-				+ '<div class="rs-set-row-sub">' + (this.partyMode === 'all' ? 'One comes every time.' : on ? 'One comes about every third task, and always when the last sub-task is done.' : 'No creatures.') + '</div></div>'
+				+ '<div class="rs-set-row-sub">' + (this.partyMode === 'all' ? 'One comes every time.' : on ? 'One comes about every third task. Sub-tasks bring one when the last of them is done.' : 'They stay away.') + '</div></div>'
 				+ '<button type="button" class="rs-set-pick rs-cel-mode"><span class="rs-set-pick-label">' + RS_PARTY_MODES.find((m) => m[0] === this.partyMode)[1] + '</span><span class="ti ti-chevron-down"></span></button></div></div></div>'
-				+ '<div class="rs-set-group">' + cap('The Creatures') + '<div class="rs-set-box">'
+				+ '<div class="rs-set-group">' + cap('The Animals') + '<div class="rs-set-box">'
 				+ RS_PARTY.map((c) => '<div class="rs-set-row' + (on && this.partyOff.indexOf(c.k) < 0 ? '' : ' rs-cel-dim') + '"><span class="rs-cel-pic" aria-hidden="true">'
 					+ c.fig.svg('rsc-' + c.k).replace('viewBox="-190 -150 380 300" width="380" height="300"', 'viewBox="' + c.box + '" preserveAspectRatio="xMidYMax meet" width="64" height="48"') + '</span>'
 					+ '<div class="rs-set-row-text"><div class="rs-set-row-title">' + c.name + '</div><div class="rs-set-row-sub">' + c.sub + '</div></div>'
@@ -5470,7 +5484,7 @@ class Plugin extends AppPlugin {
 			['timeblocks', 'ti-hash', 'Timeblocks', 'Timeblocks'],
 			['progress', 'ti-percentage', 'Progress Bar', 'Progress'],
 			['time', 'ti-stopwatch', 'Time', 'Time'],
-			['party', 'ti-confetti', 'Celebrations', 'Celebrate'],
+			['party', 'ti-paw', 'Spirit Animals', 'Animals'],
 		];
 		const render = () => {
 			const section = this.settingsSection || 'status';
@@ -5636,7 +5650,7 @@ class Plugin extends AppPlugin {
 			}
 			if (t && t.classList.contains('rs-cel-play')) { this.party.show(t.getAttribute('data-k')); return; }
 			if (t && t.classList.contains('rs-cel-mode')) {
-				this.pcMenu(t, RS_PARTY_MODES.map(([v, l]) => ({ v, label: l, icon: 'ti-confetti' })), this.partyMode, (v) => { this.partyMode = v; dirty = true; render(); }, { search: false, alignTo: t, width: 220 });
+				this.pcMenu(t, RS_PARTY_MODES.map(([v, l]) => ({ v, label: l, icon: 'ti-paw' })), this.partyMode, (v) => { this.partyMode = v; dirty = true; render(); }, { search: false, alignTo: t, width: 220 });
 				return;
 			}
 			if (t && t.classList.contains('rs-tm-log')) { this.time.openLog(); this.closeSettings(); return; }
