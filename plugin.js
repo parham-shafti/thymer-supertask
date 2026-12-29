@@ -2405,8 +2405,8 @@ const RS_PARTY = [
 	{ k: 'snail', name: 'Rocket Snail', sub: 'The fastest in the world.', box: '-125 -165 260 180', fig: RS_CREATURES.snail },
 ];
 const RS_PARTY_MODES = [['off', 'Off'], ['some', 'Now and Then'], ['all', 'Every Task']];
-const RS_PARTY_ODDS = 5; /* Now and Then: one task in five, */
-const RS_PARTY_DRY = 9; /* and never more than nine in a row without one */
+const RS_PARTY_ODDS = 3; /* Now and Then: one task in three, */
+const RS_PARTY_DRY = 3; /* and never more than three in a row without one (nine ticks brought none in his first try) */
 
 /* Which creature, if any. Pure: `roll` and `pick` are 0..1. whole = the last sub-task of a task. */
 function rsPartyPick(mode, off, whole, dry, last, roll, pick) {
@@ -2486,7 +2486,7 @@ class RsParty {
 		const k = rsPartyPick(this.p.partyMode, this.p.partyOff, whole, this.dry, this.last, Math.random(), Math.random());
 		if (!k) { this.dry++; return; }
 		if (this.el) return;
-		this.dry = 0;
+		if (!whole) this.dry = 0; /* the dragon does not use up the others' turn */
 		this.show(k);
 	}
 
@@ -4695,10 +4695,12 @@ class Plugin extends AppPlugin {
 	 * its repeat's Done When */
 	/* A page's tick is a write to its status property that lands on Done. Read from the write itself: a repeating page is back
 	 * to its open status a moment later. */
-	partyPage(ev, guid) {
+	async partyPage(ev, guid) {
 		let done = false;
 		const wrote = (id) => Object.prototype.hasOwnProperty.call(ev.properties, id);
-		const st = this.pcState(guid);
+		let st = this.pcState(guid);
+		/* the first tick in a collection since the start: its status property is still being looked up */
+		if (!st) { await tsbSleep(250); st = this.pcState(guid); }
 		if (st && st.wire && wrote(st.wire.sp)) done = st.state === 'done';
 		const rule = this.pageRules && this.pageRules[guid];
 		if (!done && rule && rule.sp && rule.dv && wrote(rule.sp)) { try { done = this.pagePropValues(this.data.getRecord(guid).prop(rule.sp)).indexOf(rule.dv) >= 0; } catch (e) {} }
@@ -5449,9 +5451,9 @@ class Plugin extends AppPlugin {
 
 		const partyPane = () => {
 			const on = this.partyMode !== 'off';
-			return pane('Celebrations', 'A creature crosses the screen when you finish something.',
+			return pane('Celebrations', 'A creature crosses the screen when you finish a task or a page.',
 				'<div class="rs-set-group"><div class="rs-set-box"><div class="rs-set-row has-pick"><div class="rs-set-row-text"><div class="rs-set-row-title">When a Task Is Done</div>'
-				+ '<div class="rs-set-row-sub">' + (this.partyMode === 'all' ? 'One comes every time.' : on ? 'One comes about every fifth task, and always when the last sub-task is done.' : 'No creatures.') + '</div></div>'
+				+ '<div class="rs-set-row-sub">' + (this.partyMode === 'all' ? 'One comes every time.' : on ? 'One comes about every third task, and always when the last sub-task is done.' : 'No creatures.') + '</div></div>'
 				+ '<button type="button" class="rs-set-pick rs-cel-mode"><span class="rs-set-pick-label">' + RS_PARTY_MODES.find((m) => m[0] === this.partyMode)[1] + '</span><span class="ti ti-chevron-down"></span></button></div></div></div>'
 				+ '<div class="rs-set-group">' + cap('The Creatures') + '<div class="rs-set-box">'
 				+ RS_PARTY.map((c) => '<div class="rs-set-row' + (on && this.partyOff.indexOf(c.k) < 0 ? '' : ' rs-cel-dim') + '"><span class="rs-cel-pic" aria-hidden="true">'
