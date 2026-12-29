@@ -221,15 +221,34 @@ Wherever a bar shows in a document, the line's `⋯` menu is there too, so you c
 
 ![The two progress bar switches in Settings](assets/progress-settings.png)
 
+## Spirit Animals
+
+Finish a task or a page and one of five animals crosses the screen. They are off until you choose **Now and Then** or **Every Task** under *Spirit Animals* in Settings.
+
+![All five animals, played from Settings](assets/spirit-animals.gif)
+
+- 🐉 **Dragonfly:** Only shows up when the whole job is done. Big feelings, small lungs. Allergic to loose ends.
+- 🌟 **Star Mole:** Digs deep. Does its best work underground. Dazzled by its own brilliance.
+- 🐇 **Earwing:** All ears. Leaps first, learns to fly on the way. Surprised every time it works.
+- 🦔 **Meadowhog:** Rolls with it. Often dizzy, never lost. Leaves every place prettier than it was.
+- 🐌 **Rocket Snail:** Takes its time, then takes off. Safety first. Already on the next task.
+
+**Now and Then** brings one about every third task, and never the same one twice in a row. Sub-tasks stay quiet until the last of them is done, and then Dragonfly comes. A canceled task brings nobody, and neither does a change made by another plugin or another device.
+
+A page counts when its status becomes Done, so it needs a rule under *Checkboxes* (see [Page checkboxes](#page-checkboxes)).
+
+They never block a click or a key and make no sound. If your system is set to reduce motion, the animal stands still and fades away.
+
 ## Settings
 
-`Supertask: Settings` in the command palette. Five pages, one per job. Settings belong to the workspace they were made in, also when several workspaces share a computer, and opening and closing Settings saves nothing you did not change.
+`Supertask: Settings` in the command palette. Six pages, one per job. Settings belong to the workspace they were made in, also when several workspaces share a computer, and opening and closing Settings saves nothing you did not change.
 
 - **Tasks** lists the `⌃`-digit shortcuts, which status each key sets (the arrows move a status to another key) and which statuses group under every heading, plus *Indent Grouped Tasks*.
 - **Pages** says which property holds a page's date, and under *Checkboxes* is where you pick the property that drives a page's box and map its values onto the statuses you use, per collection or through the one global rule.
 - **Timeblocks** defines your `⌘`-digit hashtags: the row is the key, and each row takes a name (shown on roofs and in menus) plus the hashtag that lands on the line. The hashtag field lists every tag in your workspace, so you can search for the right one.
 - **Progress Bar** holds the two global bar switches.
 - **Time** turns time tracking on, and says whether marking a task done stops its clock and when to ask about a clock left running.
+- **Spirit Animals** says how often they come and which ones, with a *Play* button for each.
 
 ![Settings, Tasks](assets/settings.png)
 

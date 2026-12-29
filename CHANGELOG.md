@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.16.0 - 2026-12-29
+
+- **Spirit Animals.** Finish a task or a page and one of five animals crosses the screen: a dragon that sneezes petals, a mole dazzled by its own nose, a hare that flies with its ears, a hedgehog that leaves flowers behind and the fastest snail in the world. Off until you turn them on under *Spirit Animals* in Settings.
+- **Now and Then, or Every Task.** Now and Then brings one about every third task. Sub-tasks stay quiet until the last of them is done, and then the Dragonfly comes.
+- **Pick your animals.** Each has its own switch, and *Play* shows it right away. They never block a click or a key, make no sound, and stand still if your system asks for less motion.
+
 ## v1.15.0 - 2026-12-28
 
 - **Track time on tasks and projects.** Press `Ctrl+T` on a task, or click the chip after it, to start and pause a clock. The chip shows the total, and sub-tasks add up into their parent. Off until you turn on *Track Time* under Time in Settings.
